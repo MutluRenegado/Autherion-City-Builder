@@ -2,32 +2,22 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#0f172a">
     <meta name="author" content="ANM Digital Labs">
-    <meta name="description" content="AtherionHQ: City Builder — Build, expand, trade, and manage thriving 3D isometric cities. Brought to you by ANM Digital Labs. https://atherion.xyz">
+    <meta name="description" content="AtherionHQ: City Builder — Build, expand, trade, and manage thriving 3D isometric cities. Brought to you by ANM Digital Labs. https://autherion.xyz">
     <meta property="og:title" content="AtherionHQ: City Builder">
     <meta property="og:description" content="Build, expand, trade, and manage thriving 3D isometric cities. Developed by ANM Digital Labs.">
-    <meta property="og:url" content="https://atherion.xyz">
+    <meta property="og:url" content="https://autherion.xyz">
     <title>AtherionHQ: City Builder</title>
-    <script src="https://cdn.tailwindcss.com"></script>
     <style>
-        /* Hide scrollbar for main view to act like a game canvas */
-        body { overflow: hidden; background-color: #0c4a6e; /* sky-900 */ }
+        /* Critical inline styles — prevent flash of unstyled content */
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        html, body { width: 100%; height: 100%; overflow: hidden; background-color: #0f172a; }
+        #root { width: 100%; height: 100%; }
     </style>
-<script type="importmap">
-{
-  "imports": {
-    "react/": "https://esm.sh/react@^19.2.0/",
-    "react": "https://esm.sh/react@^19.2.0",
-    "react-dom/": "https://esm.sh/react-dom@^19.2.0/",
-    "react-dom": "https://esm.sh/react-dom@^19.2.0",
-    "@google/genai": "https://esm.sh/@google/genai@^1.25.0",
-    "three": "https://esm.sh/three@^0.173.0",
-    "@react-three/fiber": "https://esm.sh/@react-three/fiber@^9.0.0",
-    "@react-three/drei": "https://esm.sh/@react-three/drei@^10.0.0"
-  }
-}
-</script>
-<link rel="stylesheet" href="/index.css">
 </head>
 <body>
     <div id="root"></div>
