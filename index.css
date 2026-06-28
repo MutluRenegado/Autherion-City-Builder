@@ -1,3 +1,8 @@
+/* Tailwind CSS — compiled at build time via PostCSS */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
 /* Glassmorphism Design System Utility Classes (Standard Pure CSS) */
 .glass-panel {
   background: rgba(15, 23, 42, 0.75);
