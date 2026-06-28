@@ -1,10 +1,11 @@
 /**
- * @license
- * SPDX-License-Identifier: Apache-2.0
-*/
+ * Copyright (c) 2026 Yoga Products Top Limited.
+ * All Rights Reserved.
+ */
 import React, { useEffect, useRef } from 'react';
 import { BuildingType, CityStats, AIGoal, NewsItem, WeatherType } from '../types';
 import { BUILDINGS, WEATHERS } from '../constants';
+import { PresenceBar } from './multiplayer/PresenceBar';
 
 interface UIOverlayProps {
   stats: CityStats;
@@ -27,6 +28,7 @@ interface UIOverlayProps {
   onToggleAI?: () => void;
   onToggleRegion?: () => void;
   onToggleSettings?: () => void;
+  onOpenWorkspaceModal?: () => void;
 }
 
 const tools = [
@@ -48,7 +50,6 @@ const ToolButton: React.FC<{
   const canAfford = money >= config.cost;
   const isBulldoze = type === BuildingType.None;
   
-  // Use 3D color for preview
   const bgColor = isBulldoze ? config.color : config.color;
 
   return (
@@ -56,20 +57,20 @@ const ToolButton: React.FC<{
       onClick={onClick}
       disabled={!isBulldoze && !canAfford}
       className={`
-        relative flex flex-col items-center justify-center rounded-lg border-2 transition-all shadow-lg backdrop-blur-sm flex-shrink-0
-        w-14 h-14 md:w-16 md:h-16
-        ${isSelected ? 'border-white bg-white/20 scale-110 z-10' : 'border-gray-600 bg-gray-900/80 hover:bg-gray-800'}
-        ${!isBulldoze && !canAfford ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}
+        relative flex flex-col items-center justify-center rounded-2xl border-2 transition-all shadow-xl backdrop-blur-md flex-shrink-0 p-1.5
+        w-16 h-16 sm:w-20 sm:h-20 md:w-22 md:h-22
+        ${isSelected ? 'border-cyan-400 bg-cyan-950/80 scale-105 z-10 shadow-cyan-500/20' : 'border-slate-700/80 bg-slate-950/90 hover:bg-slate-900'}
+        ${!isBulldoze && !canAfford ? 'opacity-40 cursor-not-allowed' : 'cursor-pointer active:scale-95'}
       `}
       title={config.description}
     >
-      <div className="w-6 h-6 md:w-8 md:h-8 rounded mb-0.5 md:mb-1 border border-black/30 shadow-inner flex items-center justify-center overflow-hidden" style={{ backgroundColor: isBulldoze ? 'transparent' : bgColor }}>
-        {isBulldoze && <div className="w-full h-full bg-red-600 text-white flex justify-center items-center font-bold text-base md:text-lg">✕</div>}
-        {type === BuildingType.Road && <div className="w-full h-2 bg-gray-800 transform -rotate-45"></div>}
+      <div className="w-7 h-7 sm:w-9 sm:h-9 rounded-xl mb-1 border border-black/30 shadow-inner flex items-center justify-center overflow-hidden shrink-0" style={{ backgroundColor: isBulldoze ? 'transparent' : bgColor }}>
+        {isBulldoze && <div className="w-full h-full bg-rose-600 text-white flex justify-center items-center font-black text-lg sm:text-xl">✕</div>}
+        {type === BuildingType.Road && <div className="w-full h-2.5 bg-slate-800 transform -rotate-45"></div>}
       </div>
-      <span className="text-[8px] md:text-[10px] font-bold text-white uppercase tracking-wider drop-shadow-md leading-none">{config.name}</span>
+      <span className="text-[11px] sm:text-xs font-extrabold text-white uppercase tracking-wider drop-shadow leading-none mb-0.5">{config.name}</span>
       {config.cost > 0 && (
-        <span className={`text-[8px] md:text-[10px] font-mono leading-none ${canAfford ? 'text-green-300' : 'text-red-400'}`}>${config.cost}</span>
+        <span className={`text-[11px] sm:text-xs font-mono font-bold leading-none ${canAfford ? 'text-emerald-300' : 'text-rose-400'}`}>${config.cost}</span>
       )}
     </button>
   );
@@ -95,7 +96,8 @@ const UIOverlay: React.FC<UIOverlayProps> = ({
   onToggleVoting,
   onToggleAI,
   onToggleRegion,
-  onToggleSettings
+  onToggleSettings,
+  onOpenWorkspaceModal
 }) => {
   const newsRef = useRef<HTMLDivElement>(null);
 
@@ -107,286 +109,269 @@ const UIOverlay: React.FC<UIOverlayProps> = ({
   }, [newsFeed]);
 
   return (
-    <div className="absolute inset-0 pointer-events-none flex flex-col justify-between p-2 md:p-4 font-sans z-10">
+    <div className="absolute inset-0 pointer-events-none flex flex-col justify-between p-3 sm:p-5 md:p-6 font-sans z-10 pt-[max(3.5rem,env(safe-area-inset-top,56px))] pb-[max(0.75rem,env(safe-area-inset-bottom,16px))] pl-[max(0.5rem,env(safe-area-inset-left,16px))] pr-[max(0.5rem,env(safe-area-inset-right,16px))]">
       
-      {/* Top Bar: Stats & Goal */}
-      <div className="flex flex-col md:flex-row md:justify-between md:items-start pointer-events-auto gap-2 w-full max-w-full">
+      {/* Top Stack: PresenceBar + Stats & AI Goal */}
+      <div className="flex flex-col gap-3 w-full max-w-full pointer-events-auto">
         
-        {/* Stats */}
-        <div className="bg-gray-900/90 text-white p-2 md:p-3 rounded-xl border border-gray-700 shadow-2xl backdrop-blur-md flex gap-3 md:gap-6 items-center justify-between md:justify-start w-full md:w-auto">
-          <div className="flex flex-col">
-            <span className="text-[8px] md:text-[10px] text-gray-400 uppercase font-bold tracking-widest">Treasury</span>
-            <span className="text-lg md:text-2xl font-black text-green-400 font-mono drop-shadow-md">${stats.money.toLocaleString()}</span>
-          </div>
-          <div className="w-px h-6 md:h-8 bg-gray-700"></div>
-          <div className="flex flex-col">
-            <span className="text-[8px] md:text-[10px] text-gray-400 uppercase font-bold tracking-widest">Citizens</span>
-            <span className="text-base md:text-xl font-bold text-blue-300 font-mono drop-shadow-md">{stats.population.toLocaleString()}</span>
-          </div>
-          <div className="w-px h-6 md:h-8 bg-gray-700"></div>
-          <div className="flex flex-col items-end mr-1">
-             <span className="text-[8px] md:text-[10px] text-gray-400 uppercase font-bold tracking-widest">Day</span>
-             <span className="text-base md:text-lg font-bold text-white font-mono">{stats.day}</span>
-          </div>
-          <div className="w-px h-6 md:h-8 bg-gray-700"></div>
+        {/* Row 1: Presence Bar (Team Workspace & Multiplayer Status) */}
+        {onOpenWorkspaceModal && (
+          <PresenceBar onOpenWorkspaceModal={onOpenWorkspaceModal} />
+        )}
+
+        {/* Row 2: Main Stats & Goal Panel */}
+        <div className="flex flex-col lg:flex-row lg:justify-between lg:items-start gap-3 w-full">
           
-          {/* Interactive Weather Indicator */}
-          {(() => {
-            const weatherConfig = WEATHERS[stats.weather];
-            return (
-              <div className="flex flex-col items-start relative group cursor-help pointer-events-auto">
-                <span className="text-[8px] md:text-[10px] text-gray-400 uppercase font-bold tracking-widest">Weather</span>
-                <div className={`flex items-center gap-1.5 px-2 py-0.5 rounded-lg border text-[10px] font-bold ${weatherConfig.color}`}>
-                  <span className="text-xs md:text-sm">{weatherConfig.icon}</span>
-                  <span className="hidden sm:inline uppercase tracking-wider">{weatherConfig.name}</span>
-                </div>
-                
-                {/* Visual Tooltip breaking down multipliers */}
-                <div className="absolute top-full mt-2 left-1/2 -translate-x-1/2 bg-gray-950/95 border border-gray-700 text-white rounded-xl p-3 shadow-2xl w-60 opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity duration-250 text-[10px] leading-relaxed z-50">
-                  <div className="font-bold text-yellow-400 mb-0.5 flex items-center gap-1.5">
-                    <span>{weatherConfig.icon}</span>
-                    <span>{weatherConfig.name}</span>
+          {/* Main Stats Card */}
+          <div className="bg-slate-950/95 text-white p-3 sm:p-4 rounded-2xl border border-slate-700/80 shadow-2xl backdrop-blur-xl flex flex-wrap gap-3 sm:gap-5 items-center justify-between lg:justify-start w-full lg:w-auto">
+            
+            {/* Treasury */}
+            <div className="flex flex-col">
+              <span className="text-xs sm:text-sm text-slate-300 uppercase font-extrabold tracking-wider">Treasury</span>
+              <span className="text-xl sm:text-2xl md:text-3xl font-black text-emerald-400 font-mono drop-shadow-lg">${stats.money.toLocaleString()}</span>
+            </div>
+            <div className="w-px h-8 sm:h-10 bg-slate-700/80"></div>
+
+            {/* Citizens */}
+            <div className="flex flex-col">
+              <span className="text-xs sm:text-sm text-slate-300 uppercase font-extrabold tracking-wider">Citizens</span>
+              <span className="text-lg sm:text-xl md:text-2xl font-black text-cyan-300 font-mono drop-shadow-lg">{stats.population.toLocaleString()}</span>
+            </div>
+            <div className="w-px h-8 sm:h-10 bg-slate-700/80"></div>
+
+            {/* Day */}
+            <div className="flex flex-col items-center">
+              <span className="text-xs sm:text-sm text-slate-300 uppercase font-extrabold tracking-wider">Day</span>
+              <span className="text-lg sm:text-xl font-black text-white font-mono">{stats.day}</span>
+            </div>
+            <div className="w-px h-8 sm:h-10 bg-slate-700/80"></div>
+            
+            {/* Weather */}
+            {(() => {
+              const weatherConfig = WEATHERS[stats.weather];
+              return (
+                <div className="flex flex-col items-start relative group cursor-help pointer-events-auto">
+                  <span className="text-xs sm:text-sm text-slate-300 uppercase font-extrabold tracking-wider">Weather</span>
+                  <div className={`flex items-center gap-1.5 px-3 py-1 rounded-xl border text-xs sm:text-sm font-black ${weatherConfig.color}`}>
+                    <span className="text-base sm:text-lg">{weatherConfig.icon}</span>
+                    <span className="uppercase tracking-wider">{weatherConfig.name}</span>
                   </div>
-                  <div className="text-gray-300 font-normal">{weatherConfig.description}</div>
                   
-                  <div className="mt-2 pt-1.5 border-t border-gray-800 font-mono text-[9px] text-gray-400">
-                    <div className="font-bold text-gray-300 mb-1">Economic Adjustments:</div>
-                    {Object.entries(weatherConfig.buildingModifiers).map(([bld, val]) => (
-                      <div key={bld} className="flex justify-between mt-0.5">
-                        <span>{bld} modifiers:</span>
-                        <span className={val > 1.0 ? 'text-green-400 font-bold' : 'text-red-400 font-bold'}>
-                          {val > 1.0 ? '+' : ''}{Math.round((val - 1.0) * 100)}%
-                        </span>
-                      </div>
-                    ))}
-                    {weatherConfig.incomeMultiplier !== 1.0 && (
-                      <div className="flex justify-between mt-0.5">
-                        <span>General Commerce:</span>
-                        <span className={weatherConfig.incomeMultiplier > 1.0 ? 'text-green-400 font-bold' : 'text-red-400 font-bold'}>
-                          {weatherConfig.incomeMultiplier > 1.0 ? '+' : ''}{Math.round((weatherConfig.incomeMultiplier - 1.0) * 100)}%
-                        </span>
-                      </div>
-                    )}
+                  {/* Tooltip */}
+                  <div className="absolute top-full mt-2 left-1/2 -translate-x-1/2 bg-slate-950/95 border border-slate-700 text-white rounded-2xl p-4 shadow-2xl w-68 opacity-0 pointer-events-none group-hover:opacity-100 transition-opacity duration-200 text-xs leading-relaxed z-50">
+                    <div className="font-extrabold text-amber-300 text-sm mb-1 flex items-center gap-2">
+                      <span>{weatherConfig.icon}</span>
+                      <span>{weatherConfig.name}</span>
+                    </div>
+                    <div className="text-slate-300 font-medium">{weatherConfig.description}</div>
+                    
+                    <div className="mt-2.5 pt-2 border-t border-slate-800 font-mono text-xs text-slate-400">
+                      <div className="font-bold text-slate-200 mb-1">Economic Adjustments:</div>
+                      {Object.entries(weatherConfig.buildingModifiers).map(([bld, val]) => (
+                        <div key={bld} className="flex justify-between mt-0.5">
+                          <span>{bld} modifiers:</span>
+                          <span className={val > 1.0 ? 'text-emerald-400 font-bold' : 'text-rose-400 font-bold'}>
+                            {val > 1.0 ? '+' : ''}{Math.round((val - 1.0) * 100)}%
+                          </span>
+                        </div>
+                      ))}
+                    </div>
                   </div>
                 </div>
-              </div>
-            );
-          })()}
+              );
+            })()}
 
-          {/* Analytics Button */}
-          {onToggleAnalytics && (
-            <>
-              <div className="w-px h-6 md:h-8 bg-gray-700"></div>
-              <button
-                onClick={onToggleAnalytics}
-                className="flex flex-col items-center justify-center px-2.5 py-1 rounded-lg border border-slate-700 hover:border-slate-500 bg-slate-800/80 hover:bg-slate-700/95 text-white text-[10px] font-bold pointer-events-auto transition-all cursor-pointer shadow-md group"
-                title="View Money & Population Growth Charts"
-              >
-                <span className="text-xs group-hover:scale-115 transition-transform">📊</span>
-                <span className="text-[8px] uppercase tracking-widest text-slate-300">Charts</span>
-              </button>
-            </>
-          )}
-
-          {/* Save Controls */}
-          <div className="w-px h-6 md:h-8 bg-gray-700"></div>
-          <div className="flex items-center gap-1.5 pointer-events-auto">
-            {onToggleStore && (
-              <button
-                onClick={onToggleStore}
-                className="px-2 md:px-2.5 py-1 text-[10px] md:text-xs font-bold text-yellow-300 hover:text-yellow-200 bg-yellow-950/40 border border-yellow-800/60 rounded-lg shadow transition-colors flex items-center gap-1 cursor-pointer"
-                title="Open Game Store & Rewards"
-              >
-                <span>🎁</span>
-                <span className="hidden sm:inline">Store</span>
-              </button>
-            )}
-            {onManualSave && (
-              <button
-                onClick={onManualSave}
-                className="px-2 md:px-2.5 py-1 text-[10px] md:text-xs font-bold text-slate-200 hover:text-white bg-slate-800 hover:bg-slate-700 border border-slate-600 rounded-lg shadow transition-colors flex items-center gap-1 cursor-pointer"
-                title="Manually save your city state"
-              >
-                <span>💾</span>
-                <span className="hidden sm:inline">Save</span>
-              </button>
-            )}
-            {hasSave && onWipeSave && (
-              <button
-                onClick={() => {
-                  if (confirm("Are you sure you want to delete your saved city? This action cannot be undone.")) {
-                    onWipeSave();
-                  }
-                }}
-                className="px-1.5 md:px-2 py-1 text-[10px] md:text-xs font-bold text-red-400 hover:text-red-300 bg-red-950/20 hover:bg-red-950/40 border border-red-900/50 rounded-lg shadow transition-colors flex items-center gap-1 cursor-pointer"
-                title="Delete current local storage save"
-              >
-                <span>🗑️</span>
-                <span className="hidden sm:inline">Wipe Save</span>
-              </button>
-            )}
-            {onToggleDev && typeof window !== 'undefined' && window.location.search.includes('debug=true') && (
-              <button
-                onClick={onToggleDev}
-                className="px-2 md:px-2.5 py-1 text-[10px] md:text-xs font-bold text-indigo-300 hover:text-indigo-200 bg-indigo-950/40 border border-indigo-800/60 rounded-lg shadow transition-colors flex items-center gap-1 cursor-pointer font-mono"
-                title="Open Developer Control Suite"
-              >
-                <span>⚙️</span>
-                <span className="hidden sm:inline">Dev</span>
-              </button>
-            )}
-            {onToggleChat && (
-              <button
-                onClick={onToggleChat}
-                className="px-2 py-1 text-[10px] font-bold text-cyan-300 bg-cyan-950/60 border border-cyan-800/60 rounded-lg flex items-center gap-1 cursor-pointer"
-                title="Open Team Chat & Audit Log"
-              >
-                <span>💬</span>
-                <span className="hidden sm:inline">Chat</span>
-              </button>
-            )}
-            {onToggleTrade && (
-              <button
-                onClick={onToggleTrade}
-                className="px-2 py-1 text-[10px] font-bold text-emerald-300 bg-emerald-950/60 border border-emerald-800/60 rounded-lg flex items-center gap-1 cursor-pointer"
-                title="Open Trade Exchange"
-              >
-                <span>🛒</span>
-                <span className="hidden sm:inline">Trade</span>
-              </button>
-            )}
-            {onToggleVoting && (
-              <button
-                onClick={onToggleVoting}
-                className="px-2 py-1 text-[10px] font-bold text-purple-300 bg-purple-950/60 border border-purple-800/60 rounded-lg flex items-center gap-1 cursor-pointer"
-                title="Open Governance Council Voting"
-              >
-                <span>🗳️</span>
-                <span className="hidden sm:inline">Council</span>
-              </button>
-            )}
-            {onToggleAI && (
-              <button
-                onClick={onToggleAI}
-                className="px-2 py-1 text-[10px] font-bold text-blue-300 bg-blue-950/60 border border-blue-800/60 rounded-lg flex items-center gap-1 cursor-pointer"
-                title="Open AI Specialist Advisors"
-              >
-                <span>🤖</span>
-                <span className="hidden sm:inline">Advisors</span>
-              </button>
-            )}
-            {onToggleRegion && (
-              <button
-                onClick={onToggleRegion}
-                className="px-2 py-1 text-[10px] font-bold text-teal-300 bg-teal-950/60 border border-teal-800/60 rounded-lg flex items-center gap-1 cursor-pointer"
-                title="Open Regional Map World"
-              >
-                <span>🌐</span>
-                <span className="hidden sm:inline">Region</span>
-              </button>
-            )}
-            {onToggleSettings && (
-              <button
-                onClick={onToggleSettings}
-                className="px-2 py-1 text-[10px] font-bold text-slate-300 bg-slate-800/80 border border-slate-700 rounded-lg flex items-center gap-1 cursor-pointer hover:bg-slate-700 transition-all"
-                title="Open Control Settings"
-              >
-                <span>⚙️</span>
-                <span className="hidden sm:inline">Settings</span>
-              </button>
-            )}
-          </div>
-        </div>
-
-        {/* AI Goal Panel */}
-        <div className={`w-full md:w-80 bg-indigo-900/90 text-white rounded-xl border-2 border-indigo-500/50 shadow-[0_0_20px_rgba(99,102,241,0.4)] backdrop-blur-md overflow-hidden transition-all ${!aiEnabled ? 'opacity-80 grayscale-[0.5]' : ''}`}>
-          <div className="bg-indigo-800/80 px-3 md:px-4 py-1.5 md:py-2 flex justify-between items-center border-b border-indigo-600">
-            <span className="font-bold uppercase text-[10px] md:text-xs tracking-widest flex items-center gap-2 shadow-sm">
-              {aiEnabled ? (
-                <>
-                  <span className={`w-2 h-2 rounded-full ${isGeneratingGoal ? 'bg-yellow-400 animate-ping' : 'bg-cyan-400 animate-pulse'}`}></span>
-                  AI Advisor
-                </>
-              ) : (
-                <>
-                  <span className="w-2 h-2 rounded-full bg-green-400"></span>
-                  Sandbox
-                </>
+            {/* Quick Action Buttons Row */}
+            <div className="w-full lg:w-auto flex items-center gap-2 flex-wrap pt-2 lg:pt-0 lg:pl-3 border-t lg:border-t-0 lg:border-l border-slate-800 pointer-events-auto">
+              {onToggleAnalytics && (
+                <button
+                  onClick={onToggleAnalytics}
+                  className="px-3 py-2 rounded-xl border border-slate-700 hover:border-slate-500 bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-extrabold transition-all cursor-pointer shadow-md flex items-center gap-1.5 active:scale-95"
+                  title="View Money & Population Growth Charts"
+                >
+                  <span className="text-base">📊</span>
+                  <span>Charts</span>
+                </button>
               )}
-            </span>
-            {isGeneratingGoal && aiEnabled && <span className="text-[10px] animate-pulse text-yellow-300 font-mono">Thinking...</span>}
+
+              {onToggleStore && (
+                <button
+                  onClick={onToggleStore}
+                  className="px-3 py-2 text-xs sm:text-sm font-extrabold text-amber-300 hover:text-amber-200 bg-amber-950/60 border border-amber-800/80 rounded-xl shadow transition-all flex items-center gap-1.5 cursor-pointer active:scale-95"
+                  title="Open Game Store & Rewards"
+                >
+                  <span className="text-base">🎁</span>
+                  <span>Store</span>
+                </button>
+              )}
+
+              {onManualSave && (
+                <button
+                  onClick={onManualSave}
+                  className="px-3 py-2 text-xs sm:text-sm font-extrabold text-slate-200 hover:text-white bg-slate-800 hover:bg-slate-700 border border-slate-600 rounded-xl shadow transition-all flex items-center gap-1.5 cursor-pointer active:scale-95"
+                  title="Manually save your city state"
+                >
+                  <span className="text-base">💾</span>
+                  <span>Save</span>
+                </button>
+              )}
+
+              {hasSave && onWipeSave && (
+                <button
+                  onClick={() => {
+                    if (confirm("Are you sure you want to delete your saved city? This action cannot be undone.")) {
+                      onWipeSave();
+                    }
+                  }}
+                  className="px-3 py-2 text-xs sm:text-sm font-extrabold text-rose-400 hover:text-rose-300 bg-rose-950/30 hover:bg-rose-950/50 border border-rose-900/60 rounded-xl shadow transition-all flex items-center gap-1.5 cursor-pointer active:scale-95"
+                  title="Delete current local storage save"
+                >
+                  <span className="text-base">🗑️</span>
+                  <span>Wipe</span>
+                </button>
+              )}
+
+              {onToggleChat && (
+                <button
+                  onClick={onToggleChat}
+                  className="px-3 py-2 text-xs sm:text-sm font-extrabold text-cyan-300 bg-cyan-950/80 border border-cyan-800/80 rounded-xl shadow transition-all flex items-center gap-1.5 cursor-pointer active:scale-95"
+                  title="Open Team Chat & Audit Log"
+                >
+                  <span className="text-base">💬</span>
+                  <span>Chat</span>
+                </button>
+              )}
+
+              {onToggleTrade && (
+                <button
+                  onClick={onToggleTrade}
+                  className="px-3 py-2 text-xs sm:text-sm font-extrabold text-emerald-300 bg-emerald-950/80 border border-emerald-800/80 rounded-xl shadow transition-all flex items-center gap-1.5 cursor-pointer active:scale-95"
+                  title="Open Trade Exchange"
+                >
+                  <span className="text-base">🛒</span>
+                  <span>Trade</span>
+                </button>
+              )}
+
+              {onToggleVoting && (
+                <button
+                  onClick={onToggleVoting}
+                  className="px-3 py-2 text-xs sm:text-sm font-extrabold text-purple-300 bg-purple-950/80 border border-purple-800/80 rounded-xl shadow transition-all flex items-center gap-1.5 cursor-pointer active:scale-95"
+                  title="Open Governance Council Voting"
+                >
+                  <span className="text-base">🗳️</span>
+                  <span>Council</span>
+                </button>
+              )}
+
+              {onToggleAI && (
+                <button
+                  onClick={onToggleAI}
+                  className="px-3 py-2 text-xs sm:text-sm font-extrabold text-blue-300 bg-blue-950/80 border border-blue-800/80 rounded-xl shadow transition-all flex items-center gap-1.5 cursor-pointer active:scale-95"
+                  title="Open AI Specialist Advisors"
+                >
+                  <span className="text-base">🤖</span>
+                  <span>Advisors</span>
+                </button>
+              )}
+
+              {onToggleRegion && (
+                <button
+                  onClick={onToggleRegion}
+                  className="px-3 py-2 text-xs sm:text-sm font-extrabold text-teal-300 bg-teal-950/80 border border-teal-800/80 rounded-xl shadow transition-all flex items-center gap-1.5 cursor-pointer active:scale-95"
+                  title="Open Regional Map World"
+                >
+                  <span className="text-base">🌐</span>
+                  <span>Region</span>
+                </button>
+              )}
+
+              {onToggleSettings && (
+                <button
+                  onClick={onToggleSettings}
+                  className="px-3 py-2 text-xs sm:text-sm font-extrabold text-slate-200 bg-slate-800 hover:bg-slate-700 border border-slate-600 rounded-xl shadow transition-all flex items-center gap-1.5 cursor-pointer active:scale-95"
+                  title="Open Control Settings"
+                >
+                  <span className="text-base">⚙️</span>
+                  <span>Settings</span>
+                </button>
+              )}
+            </div>
+
           </div>
-          
-          <div className="p-3 md:p-4">
-            {aiEnabled ? (
-              currentGoal ? (
-                <>
-                  <p className="text-xs md:text-sm font-medium text-indigo-100 mb-2 md:mb-3 leading-tight drop-shadow">"{currentGoal.description}"</p>
-                  
-                  <div className="flex justify-between items-center mt-1 md:mt-2 bg-indigo-950/60 p-1.5 md:p-2 rounded-lg border border-indigo-700/50">
-                    <div className="text-[10px] md:text-xs text-gray-300">
-                      Goal: <span className="font-mono font-bold text-white">
-                        {currentGoal.targetType === 'building_count' ? BUILDINGS[currentGoal.buildingType!].name : 
-                         currentGoal.targetType === 'money' ? '$' : 'Pop.'} {currentGoal.targetValue}
-                      </span>
+
+          {/* AI Goal / Mission Panel */}
+          <div className={`w-full lg:w-96 bg-indigo-950/95 text-white rounded-2xl border-2 border-indigo-500/60 shadow-[0_0_25px_rgba(99,102,241,0.4)] backdrop-blur-xl overflow-hidden transition-all ${!aiEnabled ? 'opacity-80 grayscale-[0.4]' : ''}`}>
+            <div className="bg-indigo-900/90 px-4 py-2 flex justify-between items-center border-b border-indigo-700/80">
+              <span className="font-extrabold uppercase text-xs sm:text-sm tracking-widest flex items-center gap-2 shadow-sm text-indigo-100">
+                {aiEnabled ? (
+                  <>
+                    <span className={`w-2.5 h-2.5 rounded-full ${isGeneratingGoal ? 'bg-amber-400 animate-ping' : 'bg-cyan-400 animate-pulse'}`}></span>
+                    AI City Advisor Mission
+                  </>
+                ) : (
+                  <>
+                    <span className="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                    Sandbox Mode
+                  </>
+                )}
+              </span>
+              {isGeneratingGoal && aiEnabled && <span className="text-xs animate-pulse text-amber-300 font-mono font-bold">Generating Mission...</span>}
+            </div>
+            
+            <div className="p-4">
+              {aiEnabled ? (
+                currentGoal ? (
+                  <>
+                    <p className="text-sm sm:text-base md:text-lg font-medium text-indigo-100 mb-3 leading-relaxed drop-shadow">"{currentGoal.description}"</p>
+                    
+                    <div className="flex justify-between items-center mt-2 bg-indigo-900/60 p-2.5 rounded-xl border border-indigo-700/60">
+                      <div className="text-xs sm:text-sm text-slate-200 font-medium">
+                        Target: <span className="font-mono font-bold text-white text-sm sm:text-base">
+                          {currentGoal.targetType === 'building_count' ? BUILDINGS[currentGoal.buildingType!].name : 
+                           currentGoal.targetType === 'money' ? '$' : 'Pop.'} {currentGoal.targetValue}
+                        </span>
+                      </div>
+                      <div className="text-xs sm:text-sm text-amber-300 font-black font-mono bg-amber-950/80 px-3 py-1 rounded-lg border border-amber-500/60">
+                        +${currentGoal.reward}
+                      </div>
                     </div>
-                    <div className="text-[10px] md:text-xs text-yellow-300 font-bold font-mono bg-yellow-900/50 px-2 py-0.5 rounded border border-yellow-600/50">
-                      +${currentGoal.reward}
-                    </div>
+    
+                    {currentGoal.completed && (
+                      <button
+                        onClick={onClaimReward}
+                        className="mt-3 w-full bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-black py-2.5 px-5 rounded-xl shadow-[0_0_20px_rgba(16,185,129,0.7)] transition-all animate-bounce text-sm sm:text-base uppercase tracking-wider border border-emerald-400/60 cursor-pointer active:scale-95"
+                      >
+                        Claim Reward (+${currentGoal.reward})
+                      </button>
+                    )}
+                  </>
+                ) : (
+                  <div className="text-sm text-slate-300 py-3 italic flex items-center gap-2.5 font-medium">
+                    <svg className="animate-spin h-5 w-5 text-cyan-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                    </svg>
+                    Analyzing city data & synthesizing mission...
                   </div>
-  
-                  {currentGoal.completed && (
-                    <button
-                      onClick={onClaimReward}
-                      className="mt-2 md:mt-3 w-full bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-500 hover:to-emerald-500 text-white font-bold py-1.5 md:py-2 px-4 rounded shadow-[0_0_15px_rgba(34,197,94,0.6)] transition-all animate-bounce text-xs md:text-sm uppercase tracking-wide border border-green-400/50"
-                    >
-                      Collect Reward
-                    </button>
-                  )}
-                </>
+                )
               ) : (
-                <div className="text-xs md:text-sm text-gray-400 py-2 italic flex items-center gap-2">
-                  <svg className="animate-spin h-3 w-3 md:h-4 md:w-4 text-indigo-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                  </svg>
-                  Analyzing city data...
+                <div className="text-sm text-indigo-200/90 py-1.5 font-medium">
+                   <p>Free play active — construct and expand without mission constraints.</p>
                 </div>
-              )
-            ) : (
-              <div className="text-xs md:text-sm text-indigo-200/70 py-1">
-                 <p className="mb-1">Free play active.</p>
-              </div>
-            )}
+              )}
+            </div>
           </div>
+
         </div>
       </div>
 
       {/* Bottom Bar: Tools & News */}
-      <div className="flex flex-col-reverse md:flex-row md:justify-between md:items-end pointer-events-auto mt-auto gap-2 w-full max-w-full">
+      <div className="flex flex-col-reverse md:flex-row md:justify-between md:items-end pointer-events-auto mt-auto gap-3 w-full max-w-full">
         
-        {/* Toolbar - Reversed on Mobile so it appears below News (in DOM order is News -> Toolbar with col-reverse, but visually we want Toolbar bottom, News Top on mobile. 
-            Actually, visually we want:
-            Mobile: 
-            [News Feed]
-            [Toolbar]
-            
-            Desktop:
-            [Toolbar] ... [News Feed]
-            
-            If container is flex-col-reverse:
-            1. Child (Toolbar) -> Bottom
-            2. Child (News) -> Top
-            
-            If container is md:flex-row:
-            1. Child (Toolbar) -> Left
-            2. Child (News) -> Right
-            
-            This works perfectly.
-        */}
-        
-        <div className="flex gap-1 md:gap-2 bg-gray-900/80 p-1 md:p-2 rounded-2xl border border-gray-600/50 backdrop-blur-xl shadow-2xl w-full md:w-auto overflow-x-auto no-scrollbar justify-start md:justify-start">
-          <div className="flex gap-1 md:gap-2 min-w-max px-1">
+        {/* Build Toolbar */}
+        <div className="flex gap-2 bg-slate-950/95 p-2 sm:p-2.5 rounded-2xl border border-slate-700/80 backdrop-blur-xl shadow-2xl w-full md:w-auto overflow-x-auto no-scrollbar justify-start">
+          <div className="flex gap-2 min-w-max px-1">
             {tools.map((type) => (
               <ToolButton
                 key={type}
@@ -397,29 +382,28 @@ const UIOverlay: React.FC<UIOverlayProps> = ({
               />
             ))}
           </div>
-          <div className="text-[8px] text-gray-500 uppercase writing-mode-vertical flex items-center justify-center font-bold tracking-widest border-l border-gray-700 pl-1 ml-1 select-none">Build</div>
+          <div className="text-xs text-slate-400 uppercase writing-mode-vertical flex items-center justify-center font-extrabold tracking-widest border-l border-slate-800 pl-2 ml-1 select-none">Build</div>
         </div>
 
-        {/* News Feed */}
-        <div className="w-full md:w-80 h-32 md:h-48 bg-black/80 text-white rounded-xl border border-gray-700/80 backdrop-blur-xl shadow-2xl flex flex-col overflow-hidden relative">
-          <div className="bg-gray-800/90 px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest text-gray-300 border-b border-gray-600 flex justify-between items-center">
+        {/* City Feed (News) */}
+        <div className="w-full md:w-96 h-36 sm:h-44 md:h-52 bg-slate-950/95 text-white rounded-2xl border border-slate-700/80 backdrop-blur-xl shadow-2xl flex flex-col overflow-hidden relative">
+          <div className="bg-slate-900/90 px-4 py-2 text-xs sm:text-sm font-extrabold uppercase tracking-wider text-slate-200 border-b border-slate-700 flex justify-between items-center">
             <span>City Feed</span>
-            <span className={`w-1.5 h-1.5 rounded-full ${aiEnabled ? 'bg-red-500 animate-pulse' : 'bg-gray-500'}`}></span>
+            <span className={`w-2 h-2 rounded-full ${aiEnabled ? 'bg-rose-500 animate-pulse' : 'bg-slate-500'}`}></span>
           </div>
           
-          {/* Scanline effect */}
-          <div className="absolute inset-0 pointer-events-none bg-[linear-gradient(to_bottom,rgba(255,255,255,0)_50%,rgba(0,0,0,0.1)_50%)] bg-[length:100%_4px] opacity-30 z-20"></div>
+          <div className="absolute inset-0 pointer-events-none bg-[linear-gradient(to_bottom,rgba(255,255,255,0)_50%,rgba(0,0,0,0.15)_50%)] bg-[length:100%_4px] opacity-25 z-20"></div>
           
-          <div ref={newsRef} className="flex-1 overflow-y-auto p-2 md:p-3 space-y-2 text-[10px] md:text-xs font-mono scroll-smooth mask-image-b z-10">
-            {newsFeed.length === 0 && <div className="text-gray-500 italic text-center mt-10">No active news stream.</div>}
+          <div ref={newsRef} className="flex-1 overflow-y-auto p-3 space-y-2 text-xs sm:text-sm font-mono scroll-smooth mask-image-b z-10">
+            {newsFeed.length === 0 && <div className="text-slate-500 italic text-center mt-8">No active news stream.</div>}
             {newsFeed.map((news) => (
               <div key={news.id} className={`
-                border-l-2 pl-2 py-1 transition-all animate-fade-in leading-tight relative
-                ${news.type === 'positive' ? 'border-green-500 text-green-200 bg-green-900/20' : ''}
-                ${news.type === 'negative' ? 'border-red-500 text-red-200 bg-red-900/20' : ''}
-                ${news.type === 'neutral' ? 'border-blue-400 text-blue-100 bg-blue-900/20' : ''}
+                border-l-3 pl-2.5 py-1.5 rounded-r-lg transition-all animate-fade-in leading-snug relative
+                ${news.type === 'positive' ? 'border-emerald-500 text-emerald-200 bg-emerald-950/40' : ''}
+                ${news.type === 'negative' ? 'border-rose-500 text-rose-200 bg-rose-950/40' : ''}
+                ${news.type === 'neutral' ? 'border-sky-400 text-sky-100 bg-sky-950/40' : ''}
               `}>
-                <span className="opacity-70 text-[8px] absolute top-0.5 right-1">{new Date(Number(news.id.split('.')[0])).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</span>
+                <span className="opacity-60 text-[10px] absolute top-1 right-1.5">{new Date(Number(news.id.split('.')[0])).toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}</span>
                 {news.text}
               </div>
             ))}
@@ -429,7 +413,7 @@ const UIOverlay: React.FC<UIOverlayProps> = ({
       </div>
       
       {/* Credits */}
-      <div className="absolute bottom-1 right-2 md:right-4 text-[8px] md:text-[9px] text-white/30 font-mono text-right pointer-events-auto hover:text-white/60 transition-colors">
+      <div className="absolute bottom-1 right-3 text-xs text-white/40 font-mono text-right pointer-events-auto hover:text-white/80 transition-colors">
         <a href="https://x.com/ammaar" target="_blank" rel="noreferrer">Created by @ammaar</a>
       </div>
     </div>

@@ -587,12 +587,6 @@ function App() {
         <StartScreen onStart={handleStart} onResume={handleResume} hasSave={hasSave} />
       )}
 
-      {gameStarted && (
-        <div className="absolute top-0 left-0 right-0 z-20">
-          <PresenceBar onOpenWorkspaceModal={() => setShowWorkspace(true)} />
-        </div>
-      )}
-
       {/* UI Layer */}
       {gameStarted && (
         <UIOverlay
@@ -616,6 +610,7 @@ function App() {
           onToggleAI={() => setShowAI(true)}
           onToggleRegion={() => setShowRegion(true)}
           onToggleSettings={() => setShowSettings(true)}
+          onOpenWorkspaceModal={() => setShowWorkspace(true)}
         />
       )}
 
