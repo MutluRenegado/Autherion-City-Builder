@@ -1,0 +1,12 @@
+{
+  "manifestType": "APPLICATION_MANIFEST",
+  "productName": "CaliumHQ",
+  "displayName": "CaliumHQ — Enterprise Website Quality Platform",
+  "applicationId": "APP-CALIUMHQ-PROD-2026-RC1",
+  "packageName": "caliumhq",
+  "version": "1.0.0-rc.1",
+  "buildNumber": "1.0.0-rc.1-20260627",
+  "productIdentifier": "com.caliumhq.platform",
+  "domain": "caliumhq.space",
+  "status": "RELEASE_CANDIDATE_APPROVED"
+}

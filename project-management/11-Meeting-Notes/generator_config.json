@@ -1,0 +1,57 @@
+{
+  "frameworkVersion": "1.0.0",
+  "generatorVersion": "1.0.0",
+  "scanDirectories": [
+    "src/app",
+    "src/components",
+    "src/lib",
+    "src/modules",
+    "src/contexts",
+    "src/hooks",
+    "src/config"
+  ],
+  "excludeDirectories": [
+    "node_modules",
+    ".next",
+    ".git",
+    "dist"
+  ],
+  "excludeExtensions": [
+    ".png",
+    ".jpg",
+    ".jpeg",
+    ".gif",
+    ".ico",
+    ".svg",
+    ".woff",
+    ".woff2",
+    ".ttf",
+    ".zip",
+    ".pdf",
+    ".backup"
+  ],
+  "categories": {
+    "01-governance": "Governance & AI Workflow Protocols",
+    "02-architecture": "System & Component Architecture Specifications",
+    "03-navigation": "Navigation Hierarchy & Page Mappings",
+    "04-authentication": "Authentication Gating & Security Sessions",
+    "05-database": "Firestore Database Collections & Storage Schema",
+    "06-modules": "Feature Module Declarations",
+    "07-api": "Backend Endpoint Catalog & Integrations",
+    "08-security": "Platform Defense Layers & Access Controls",
+    "09-standards": "Coding & Design Token Guidelines",
+    "10-testing": "QA Smoke & Regression Verification Matrices",
+    "11-deployment": "CI/CD Deployment & Outages Recovery Runbooks",
+    "inventory": "Machine-discovered Codebase Inventories",
+    "knowledge-graph": "Architectural Maps & Mermaids",
+    "adr": "Architecture Decision Records",
+    "engineering": "Platform Coding Standards Library",
+    "playbooks": "Lifecycle Playbooks",
+    "runbooks": "Incident Operational Runbooks",
+    "compliance": "Regulatory Auditing & Checklists",
+    "ai": "Agent Operations Guides",
+    "architecture/history": "Architectural History Mappings",
+    "roadmap": "Engineering & Feature Roadmaps",
+    "releases": "Release Notes & UPGRADE Guides"
+  }
+}

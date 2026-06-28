@@ -1,0 +1,21 @@
+{
+  "manifestVersion": "1.0.0",
+  "buildId": "BUILD-CALIUMHQ-RC1-20260627",
+  "applicationId": "APP-CALIUMHQ-PROD-2026-RC1",
+  "productName": "CaliumHQ",
+  "version": "1.0.0-rc.1",
+  "buildTimestamp": "2026-06-27T15:41:28+03:00",
+  "environment": "release-candidate",
+  "targetDomain": "caliumhq.space",
+  "framework": {
+    "name": "Next.js",
+    "version": "16.2.9",
+    "reactVersion": "19.2.4"
+  },
+  "git": {
+    "repository": "https://github.com/caliumhq/platform.git",
+    "branch": "main",
+    "commit": "RELEASE-CANDIDATE-1"
+  },
+  "status": "APPROVED_FOR_RELEASE_CANDIDATE"
+}

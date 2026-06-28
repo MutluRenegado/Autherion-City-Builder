@@ -1,0 +1,8 @@
+{
+  "manifestType": "RELEASE_MANIFEST",
+  "releaseTag": "v1.0.0-rc.1",
+  "candidateName": "RC1",
+  "approvalStatus": "APPROVED_FOR_RELEASE_CANDIDATE",
+  "releaseTimestamp": "2026-06-27T15:41:28+03:00",
+  "targetDomain": "caliumhq.space"
+}

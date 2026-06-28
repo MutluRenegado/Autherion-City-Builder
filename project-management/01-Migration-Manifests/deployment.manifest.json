@@ -1,0 +1,14 @@
+{
+  "manifestType": "DEPLOYMENT_MANIFEST",
+  "deploymentSequence": [
+    "1. GitHub Commit & Tag Release Candidate",
+    "2. Provision Firebase Project (caliumhq-prod)",
+    "3. Enable Firebase Authentication Providers",
+    "4. Deploy Firestore Rules and Indexes",
+    "5. Deploy Firebase Storage Rules",
+    "6. Register Firebase App Check",
+    "7. Configure Stripe Products & Webhooks",
+    "8. Link Custom Domain (caliumhq.space)",
+    "9. Trigger Final Production Deployment"
+  ]
+}

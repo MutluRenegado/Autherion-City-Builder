@@ -1,0 +1,10 @@
+{
+  "name": "AtherionHQ: City Builder",
+  "developer": "ANM Digital Labs",
+  "website": "https://atherion.xyz",
+  "description": "Manage a virtual metropolis in AtherionHQ: City Builder. Build roads, expand districts, trade resources, and sync your save to the cloud.",
+  "requestFramePermissions": ["notifications"],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

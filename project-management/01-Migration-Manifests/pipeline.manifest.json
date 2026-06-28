@@ -1,0 +1,17 @@
+{
+  "manifestType": "PIPELINE_MANIFEST",
+  "onboardingSequence": [
+    "Website Registration Pipeline",
+    "Discovery Pipeline (27 Steps)",
+    "Initial Inspection Pipeline",
+    "Initial Testing Pipeline",
+    "Dashboard Initialization",
+    "Quality Overview Generation",
+    "Initial Audit Reports Compilation",
+    "Activity Timeline Stream Initialization"
+  ],
+  "ciCdPipelines": [
+    "GitHub Actions Lint & Build Verification",
+    "Firebase Hosting Deployment Sequence"
+  ]
+}

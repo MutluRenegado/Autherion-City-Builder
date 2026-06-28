@@ -1,0 +1,98 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper functions for auth & role checking
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function isUser(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function getWorkspace(workspaceId) {
+      return get(/databases/$(database)/documents/workspaces/$(workspaceId)).data;
+    }
+
+    function isWorkspaceMember(workspaceId) {
+      return isAuthenticated() && 
+        getWorkspace(workspaceId).members[request.auth.uid] != null;
+    }
+
+    function getWorkspaceRole(workspaceId) {
+      return getWorkspace(workspaceId).members[request.auth.uid].role;
+    }
+
+    function isWorkspaceAdminOrOwner(workspaceId) {
+      return isAuthenticated() && 
+        (getWorkspaceRole(workspaceId) == 'Owner' || getWorkspaceRole(workspaceId) == 'Administrator');
+    }
+
+    // User Profiles
+    match /users/{userId} {
+      allow read: if isAuthenticated();
+      allow write: if isUser(userId);
+    }
+
+    // Legacy User Cities (for backward compatibility)
+    match /users_cities/{userId} {
+      allow read: if isAuthenticated();
+      allow write: if isUser(userId);
+    }
+
+    // Workspaces
+    match /workspaces/{workspaceId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated();
+      allow update: if isWorkspaceAdminOrOwner(workspaceId) || 
+        (isAuthenticated() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['members']));
+      allow delete: if isAuthenticated() && getWorkspaceRole(workspaceId) == 'Owner';
+    }
+
+    // City Data within Workspaces
+    match /cities/{cityId} {
+      allow read: if isAuthenticated();
+      allow create, update: if isAuthenticated();
+      allow delete: if isAuthenticated();
+    }
+
+    // Live Presence & Cursors
+    match /presence/{presenceId} {
+      allow read: if isAuthenticated();
+      allow write: if isAuthenticated();
+    }
+
+    // Tile Locks
+    match /tile_locks/{lockId} {
+      allow read: if isAuthenticated();
+      allow write: if isAuthenticated();
+    }
+
+    // Chat Messages
+    match /chat/{messageId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated();
+      allow update, delete: if isAuthenticated() && request.auth.uid == resource.data.senderUid;
+    }
+
+    // Activity Logs
+    match /activity_logs/{logId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated();
+      allow update, delete: if false; // Immutable audit log
+    }
+
+    // Proposals & Voting
+    match /proposals/{proposalId} {
+      allow read: if isAuthenticated();
+      allow create, update: if isAuthenticated();
+    }
+
+    // Trade Market
+    match /trade_market/{tradeId} {
+      allow read: if isAuthenticated();
+      allow create, update, delete: if isAuthenticated();
+    }
+  }
+}

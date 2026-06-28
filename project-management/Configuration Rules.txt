@@ -1,0 +1,166 @@
+# EXECUTION RULES — EVIDENCE-BASED COMPLETION
+
+## IMPORTANT
+
+Do not consider any task complete simply because configuration files, documentation, or boilerplate have been created.
+
+A feature is only complete when it has been:
+
+1. Implemented
+2. Built successfully
+3. Tested
+4. Verified
+5. Documented with evidence
+
+---
+
+# NEVER CLAIM COMPLETION WITHOUT EVIDENCE
+
+Do not use statements such as:
+
+* "100% Complete"
+* "Production Ready"
+* "Google Play Ready"
+* "Commercial Release Ready"
+
+unless every acceptance criterion has been verified.
+
+---
+
+# REQUIRED EVIDENCE
+
+For every completed task provide evidence.
+
+Examples:
+
+## TypeScript
+
+Required:
+
+```
+npx tsc --noEmit
+
+PASS
+0 errors
+```
+
+---
+
+## Production Build
+
+Required:
+
+```
+npm run build
+
+PASS
+```
+
+---
+
+## Android
+
+Do not claim Android completion until all of the following exist:
+
+* Android project generated
+* Android Studio project opens
+* Debug APK generated
+* Release APK generated
+* Signed .aab generated
+* App installs on a physical device
+* App launches successfully
+* Manual gameplay completed
+
+---
+
+## Firebase
+
+Do not claim Firebase deployment complete until verified:
+
+* Authentication works
+* Firestore read/write tested
+* Storage upload/download tested
+* Functions deployed (if used)
+* Hosting deployed
+* Security rules deployed
+
+---
+
+## Google Play
+
+Do not claim Google Play readiness until verified:
+
+* Signed .aab exists
+* Store assets completed
+* Privacy Policy published
+* Data Safety completed
+* Content Rating completed
+* Internal Test uploaded
+* Google Play pre-launch report reviewed
+
+---
+
+# IF SOMETHING IS ONLY PREPARED
+
+Use wording such as:
+
+* Prepared
+* Configured
+* Drafted
+* Scaffolded
+* Ready for testing
+* Ready for deployment
+
+Do NOT use:
+
+* Complete
+* Production Ready
+* Release Ready
+
+until verification has occurred.
+
+---
+
+# MANDATORY FINAL REPORT
+
+Every execution must finish with:
+
+## Completed
+
+Items fully implemented and verified.
+
+## Prepared
+
+Items implemented but awaiting deployment or testing.
+
+## Remaining
+
+Items still to be completed.
+
+## Risks
+
+Known issues or assumptions.
+
+## Evidence
+
+Commands executed
+
+Build logs
+
+Test results
+
+Deployment results
+
+Device validation
+
+---
+
+# GOLDEN RULE
+
+Never optimize the report for optimism.
+
+Optimize it for accuracy.
+
+If uncertainty exists, state the uncertainty.
+
+Only claim what has been directly verified through implementation and testing.

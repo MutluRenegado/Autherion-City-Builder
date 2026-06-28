@@ -1,0 +1,6 @@
+{
+  "manifestType": "ENVIRONMENT_MANIFEST",
+  "groups": ["Core", "Firebase", "Stripe", "AI", "Analytics", "Email", "Security"],
+  "environmentExampleFile": ".env.example",
+  "targetDomain": "caliumhq.space"
+}

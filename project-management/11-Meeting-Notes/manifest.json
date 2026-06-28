@@ -1,0 +1,1266 @@
+{
+  "version": "1.0.0",
+  "lastUpdated": "2026-06-26",
+  "registry": [
+    {
+      "path": "01-governance/AI_EXECUTION_FLOW.md",
+      "sizeBytes": 2328,
+      "category": "01-governance",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "01-governance/AI_RULE_HIERARCHY.md",
+      "sizeBytes": 418,
+      "category": "01-governance",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "01-governance/AUDIT_WORKFLOW.md",
+      "sizeBytes": 879,
+      "category": "01-governance",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "01-governance/BUGFIX_LIFECYCLE.md",
+      "sizeBytes": 921,
+      "category": "01-governance",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "01-governance/COMPLETION_CRITERIA.md",
+      "sizeBytes": 1029,
+      "category": "01-governance",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "01-governance/DECISION_TREE.md",
+      "sizeBytes": 2029,
+      "category": "01-governance",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "01-governance/ENGINEERING_WORKFLOW.md",
+      "sizeBytes": 2050,
+      "category": "01-governance",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "01-governance/FEATURE_LIFECYCLE.md",
+      "sizeBytes": 1041,
+      "category": "01-governance",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "01-governance/GOVERNANCE_CHARTER.md",
+      "sizeBytes": 3656,
+      "category": "01-governance",
+      "manual": "Mixed",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "01-governance/IMPLEMENTATION_PIPELINE.md",
+      "sizeBytes": 1661,
+      "category": "01-governance",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "01-governance/MASTER_EXECUTION_PROTOCOL.md",
+      "sizeBytes": 3735,
+      "category": "01-governance",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "01-governance/QUALITY_GATE.md",
+      "sizeBytes": 1212,
+      "category": "01-governance",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "01-governance/REPORTING_STANDARD.md",
+      "sizeBytes": 1711,
+      "category": "01-governance",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "01-governance/RISK_ASSESSMENT_MATRIX.md",
+      "sizeBytes": 1314,
+      "category": "01-governance",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "01-governance/TASK_EXECUTION_STANDARD.md",
+      "sizeBytes": 1546,
+      "category": "01-governance",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "01-governance/TASK_LIFECYCLE.md",
+      "sizeBytes": 1182,
+      "category": "01-governance",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "01-governance/TRANSITION_DIRECTIVE.md",
+      "sizeBytes": 5545,
+      "category": "01-governance",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "01-governance/VALIDATION_PIPELINE.md",
+      "sizeBytes": 2034,
+      "category": "01-governance",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "02-architecture/BUILD_ARCHITECTURE.md",
+      "sizeBytes": 368,
+      "category": "02-architecture",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "02-architecture/COMPONENT_ARCHITECTURE.md",
+      "sizeBytes": 400,
+      "category": "02-architecture",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "02-architecture/COMPONENT_DEPENDENCY_GRAPH.md",
+      "sizeBytes": 2809,
+      "category": "02-architecture",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "02-architecture/DEPENDENCY_GRAPH.md",
+      "sizeBytes": 387,
+      "category": "02-architecture",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "02-architecture/DESIGN_SYSTEM.md",
+      "sizeBytes": 342,
+      "category": "02-architecture",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "02-architecture/FOLDER_STRUCTURE.md",
+      "sizeBytes": 396,
+      "category": "02-architecture",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "02-architecture/INTERNAL_DEPENDENCIES.md",
+      "sizeBytes": 488,
+      "category": "02-architecture",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "02-architecture/MODULE_ARCHITECTURE.md",
+      "sizeBytes": 415,
+      "category": "02-architecture",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "02-architecture/MODULE_DEPENDENCY_GRAPH.md",
+      "sizeBytes": 1114,
+      "category": "02-architecture",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "02-architecture/PACKAGE_DEPENDENCIES.md",
+      "sizeBytes": 2140,
+      "category": "02-architecture",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "02-architecture/PROJECT_STRUCTURE.md",
+      "sizeBytes": 366,
+      "category": "02-architecture",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "02-architecture/PROJECT_STRUCTURE_DIAGRAM.md",
+      "sizeBytes": 340,
+      "category": "02-architecture",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "02-architecture/SERVICE_ARCHITECTURE.md",
+      "sizeBytes": 408,
+      "category": "02-architecture",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "02-architecture/SERVICE_DEPENDENCY_GRAPH.md",
+      "sizeBytes": 1151,
+      "category": "02-architecture",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "02-architecture/STATE_MANAGEMENT.md",
+      "sizeBytes": 395,
+      "category": "02-architecture",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "02-architecture/SYSTEM_ARCHITECTURE.md",
+      "sizeBytes": 400,
+      "category": "02-architecture",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "02-architecture/UI_INTELLIGENCE.md",
+      "sizeBytes": 1190,
+      "category": "02-architecture",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "03-navigation/COMPLETE_ROUTE_MAP.md",
+      "sizeBytes": 18596,
+      "category": "03-navigation",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "03-navigation/DASHBOARD_STRUCTURE.md",
+      "sizeBytes": 388,
+      "category": "03-navigation",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "03-navigation/LAYOUT_ARCHITECTURE.md",
+      "sizeBytes": 367,
+      "category": "03-navigation",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "03-navigation/NAVIGATION_GRAPH.md",
+      "sizeBytes": 958,
+      "category": "03-navigation",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "03-navigation/NAVIGATION_TREE.md",
+      "sizeBytes": 390,
+      "category": "03-navigation",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "03-navigation/PAGE_FLOW.md",
+      "sizeBytes": 1028,
+      "category": "03-navigation",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "03-navigation/PAGE_HIERARCHY.md",
+      "sizeBytes": 388,
+      "category": "03-navigation",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "03-navigation/ROUTE_MAP.md",
+      "sizeBytes": 348,
+      "category": "03-navigation",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "03-navigation/USER_FLOW.md",
+      "sizeBytes": 826,
+      "category": "03-navigation",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "03-navigation/USER_JOURNEYS.md",
+      "sizeBytes": 351,
+      "category": "03-navigation",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "04-authentication/ACCOUNT_WIZARD.md",
+      "sizeBytes": 381,
+      "category": "04-authentication",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "04-authentication/AUTHENTICATION_INTELLIGENCE.md",
+      "sizeBytes": 1456,
+      "category": "04-authentication",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "04-authentication/AUTH_ARCHITECTURE.md",
+      "sizeBytes": 406,
+      "category": "04-authentication",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "04-authentication/EMAIL_VERIFICATION.md",
+      "sizeBytes": 396,
+      "category": "04-authentication",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "04-authentication/LOGIN_FLOW.md",
+      "sizeBytes": 374,
+      "category": "04-authentication",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "04-authentication/OWNER_CONTROL.md",
+      "sizeBytes": 398,
+      "category": "04-authentication",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "04-authentication/RBAC.md",
+      "sizeBytes": 387,
+      "category": "04-authentication",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "04-authentication/SESSION_MANAGEMENT.md",
+      "sizeBytes": 392,
+      "category": "04-authentication",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "04-authentication/SIGNUP_FLOW.md",
+      "sizeBytes": 380,
+      "category": "04-authentication",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "05-database/COLLECTIONS.md",
+      "sizeBytes": 357,
+      "category": "05-database",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "05-database/DATABASE_SCHEMA.md",
+      "sizeBytes": 371,
+      "category": "05-database",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "05-database/DATA_FLOW.md",
+      "sizeBytes": 360,
+      "category": "05-database",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "05-database/DOCUMENT_MODELS.md",
+      "sizeBytes": 380,
+      "category": "05-database",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "05-database/FIREBASE_INTELLIGENCE.md",
+      "sizeBytes": 1141,
+      "category": "05-database",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "05-database/FIRESTORE_RULES.md",
+      "sizeBytes": 373,
+      "category": "05-database",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "05-database/INDEXES.md",
+      "sizeBytes": 329,
+      "category": "05-database",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "05-database/MIGRATIONS.md",
+      "sizeBytes": 1138,
+      "category": "05-database",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "05-database/STORAGE_RULES.md",
+      "sizeBytes": 352,
+      "category": "05-database",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "06-modules/ADMIN_MODULE.md",
+      "sizeBytes": 328,
+      "category": "06-modules",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "06-modules/ANALYTICS_MODULE.md",
+      "sizeBytes": 342,
+      "category": "06-modules",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "06-modules/AUTH_MODULE.md",
+      "sizeBytes": 354,
+      "category": "06-modules",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "06-modules/BILLING_MODULE.md",
+      "sizeBytes": 339,
+      "category": "06-modules",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "06-modules/CONTENT_MODULE.md",
+      "sizeBytes": 357,
+      "category": "06-modules",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "06-modules/INTEGRATIONS_MODULE.md",
+      "sizeBytes": 367,
+      "category": "06-modules",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "06-modules/ORGANIZATION_MODULE.md",
+      "sizeBytes": 408,
+      "category": "06-modules",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "06-modules/PREVIEW_MODULE.md",
+      "sizeBytes": 381,
+      "category": "06-modules",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "06-modules/SOCIAL_MODULE.md",
+      "sizeBytes": 343,
+      "category": "06-modules",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "06-modules/WORKSPACE_MODULE.md",
+      "sizeBytes": 360,
+      "category": "06-modules",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "07-api/API_CATALOG.md",
+      "sizeBytes": 15957,
+      "category": "07-api",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "07-api/API_INVENTORY.md",
+      "sizeBytes": 313,
+      "category": "07-api",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "07-api/CLOUD_FUNCTIONS.md",
+      "sizeBytes": 334,
+      "category": "07-api",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "07-api/ENDPOINTS.md",
+      "sizeBytes": 361,
+      "category": "07-api",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "07-api/ERROR_CODES.md",
+      "sizeBytes": 370,
+      "category": "07-api",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "07-api/MIDDLEWARE.md",
+      "sizeBytes": 346,
+      "category": "07-api",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "07-api/RATE_LIMITING.md",
+      "sizeBytes": 363,
+      "category": "07-api",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "07-api/VALIDATION.md",
+      "sizeBytes": 362,
+      "category": "07-api",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "08-security/ACCESS_CONTROL.md",
+      "sizeBytes": 333,
+      "category": "08-security",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "08-security/AUDIT_CHECKLIST.md",
+      "sizeBytes": 344,
+      "category": "08-security",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "08-security/FIREBASE_SECURITY.md",
+      "sizeBytes": 350,
+      "category": "08-security",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "08-security/INCIDENT_RESPONSE.md",
+      "sizeBytes": 345,
+      "category": "08-security",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "08-security/INPUT_VALIDATION.md",
+      "sizeBytes": 337,
+      "category": "08-security",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "08-security/PERMISSIONS.md",
+      "sizeBytes": 341,
+      "category": "08-security",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "08-security/SECRETS.md",
+      "sizeBytes": 356,
+      "category": "08-security",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "08-security/SECURITY_ARCHITECTURE.md",
+      "sizeBytes": 375,
+      "category": "08-security",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "08-security/SECURITY_ARCHITECTURE_REPORT.md",
+      "sizeBytes": 1316,
+      "category": "08-security",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "09-standards/CODING_STANDARDS.md",
+      "sizeBytes": 351,
+      "category": "09-standards",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "09-standards/COMPONENT_STANDARDS.md",
+      "sizeBytes": 345,
+      "category": "09-standards",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "09-standards/DOCUMENTATION_STANDARDS.md",
+      "sizeBytes": 382,
+      "category": "09-standards",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "09-standards/FILE_STANDARDS.md",
+      "sizeBytes": 341,
+      "category": "09-standards",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "09-standards/FIREBASE_STANDARDS.md",
+      "sizeBytes": 327,
+      "category": "09-standards",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "09-standards/NEXTJS_STANDARDS.md",
+      "sizeBytes": 330,
+      "category": "09-standards",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "09-standards/REACT_STANDARDS.md",
+      "sizeBytes": 341,
+      "category": "09-standards",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "09-standards/TECHNICAL_DEBT_REPORT.md",
+      "sizeBytes": 10964,
+      "category": "09-standards",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "09-standards/TYPESCRIPT_STANDARDS.md",
+      "sizeBytes": 357,
+      "category": "09-standards",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "09-standards/UI_STANDARDS.md",
+      "sizeBytes": 341,
+      "category": "09-standards",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "10-testing/PERFORMANCE_TESTS.md",
+      "sizeBytes": 328,
+      "category": "10-testing",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "10-testing/REGRESSION_TESTS.md",
+      "sizeBytes": 337,
+      "category": "10-testing",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "10-testing/RELEASE_CHECKLIST.md",
+      "sizeBytes": 348,
+      "category": "10-testing",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "10-testing/SECURITY_TESTS.md",
+      "sizeBytes": 327,
+      "category": "10-testing",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "10-testing/TEST_STRATEGY.md",
+      "sizeBytes": 346,
+      "category": "10-testing",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "10-testing/VALIDATION_MATRIX.md",
+      "sizeBytes": 1324,
+      "category": "10-testing",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "11-deployment/CI_CD.md",
+      "sizeBytes": 324,
+      "category": "11-deployment",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "11-deployment/DEPLOYMENT.md",
+      "sizeBytes": 341,
+      "category": "11-deployment",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "11-deployment/ENVIRONMENTS.md",
+      "sizeBytes": 374,
+      "category": "11-deployment",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "11-deployment/FIREBASE_DEPLOYMENT.md",
+      "sizeBytes": 368,
+      "category": "11-deployment",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "11-deployment/RELEASE_PROCESS.md",
+      "sizeBytes": 998,
+      "category": "11-deployment",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "11-deployment/ROLLBACK.md",
+      "sizeBytes": 1083,
+      "category": "11-deployment",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "adr/ADR_INDEX.md",
+      "sizeBytes": 1328,
+      "category": "adr",
+      "manual": "Mixed",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "adr/DECISION_HISTORY.md",
+      "sizeBytes": 1084,
+      "category": "adr",
+      "manual": "Mixed",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "adr/SUPERSEDED_DECISIONS.md",
+      "sizeBytes": 1060,
+      "category": "adr",
+      "manual": "Mixed",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "ai/ai_guidelines.md",
+      "sizeBytes": 1143,
+      "category": "ai",
+      "manual": "Mixed",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "ai/memory/architectural_patterns.md",
+      "sizeBytes": 1147,
+      "category": "ai",
+      "manual": "Mixed",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "architecture/history/architecture_history.md",
+      "sizeBytes": 1220,
+      "category": "architecture",
+      "manual": "Mixed",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "ARCHITECTURE_DRIFT_REPORT.md",
+      "sizeBytes": 1004,
+      "category": "ARCHITECTURE_DRIFT_REPORT.md",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "BUILD_HISTORY.md",
+      "sizeBytes": 991,
+      "category": "BUILD_HISTORY.md",
+      "manual": "Mixed",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "CHANGELOG.md",
+      "sizeBytes": 414,
+      "category": "CHANGELOG.md",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "CHANGE_IMPACT_REPORT.md",
+      "sizeBytes": 1232,
+      "category": "CHANGE_IMPACT_REPORT.md",
+      "manual": "Mixed",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "compliance/compliance_checklists.md",
+      "sizeBytes": 1214,
+      "category": "compliance",
+      "manual": "Mixed",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "DEPENDENCY_HEALTH.md",
+      "sizeBytes": 1036,
+      "category": "DEPENDENCY_HEALTH.md",
+      "manual": "Mixed",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "diagrams/api_flow.md",
+      "sizeBytes": 283,
+      "category": "diagrams",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "diagrams/authentication_flow.md",
+      "sizeBytes": 286,
+      "category": "diagrams",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "diagrams/database_relationships.md",
+      "sizeBytes": 284,
+      "category": "diagrams",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "diagrams/deployment.md",
+      "sizeBytes": 285,
+      "category": "diagrams",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "diagrams/module_dependencies.md",
+      "sizeBytes": 270,
+      "category": "diagrams",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "diagrams/navigation_flow.md",
+      "sizeBytes": 268,
+      "category": "diagrams",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "diagrams/owner_control_flow.md",
+      "sizeBytes": 277,
+      "category": "diagrams",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "diagrams/project_structure.md",
+      "sizeBytes": 305,
+      "category": "diagrams",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "diagrams/security_layers.md",
+      "sizeBytes": 285,
+      "category": "diagrams",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "diagrams/workspace_flow.md",
+      "sizeBytes": 294,
+      "category": "diagrams",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "DOCUMENTATION_QUALITY_REPORT.md",
+      "sizeBytes": 12228,
+      "category": "DOCUMENTATION_QUALITY_REPORT.md",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "DOCUMENTATION_TRENDS.md",
+      "sizeBytes": 1096,
+      "category": "DOCUMENTATION_TRENDS.md",
+      "manual": "Mixed",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "engineering/standards.md",
+      "sizeBytes": 1523,
+      "category": "engineering",
+      "manual": "Mixed",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "ENGINEERING_DASHBOARD.md",
+      "sizeBytes": 1220,
+      "category": "ENGINEERING_DASHBOARD.md",
+      "manual": "Mixed",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "GLOSSARY.md",
+      "sizeBytes": 399,
+      "category": "GLOSSARY.md",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "INDEX.md",
+      "sizeBytes": 10748,
+      "category": "INDEX.md",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "inventory/API_INVENTORY.md",
+      "sizeBytes": 10729,
+      "category": "inventory",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "inventory/COMPONENT_INVENTORY.md",
+      "sizeBytes": 29676,
+      "category": "inventory",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "inventory/CONTEXT_INVENTORY.md",
+      "sizeBytes": 1480,
+      "category": "inventory",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "inventory/DIRECTORY_INVENTORY.md",
+      "sizeBytes": 32888,
+      "category": "inventory",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "inventory/FILE_INVENTORY.md",
+      "sizeBytes": 58534,
+      "category": "inventory",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "inventory/HOOK_INVENTORY.md",
+      "sizeBytes": 1311,
+      "category": "inventory",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "inventory/MODULE_INVENTORY.md",
+      "sizeBytes": 1861,
+      "category": "inventory",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "inventory/PAGE_INVENTORY.md",
+      "sizeBytes": 31008,
+      "category": "inventory",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "inventory/PROVIDER_INVENTORY.md",
+      "sizeBytes": 1520,
+      "category": "inventory",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "inventory/ROUTE_INVENTORY.md",
+      "sizeBytes": 16728,
+      "category": "inventory",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "inventory/SERVICE_INVENTORY.md",
+      "sizeBytes": 5570,
+      "category": "inventory",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "inventory/UTILITIES_INVENTORY.md",
+      "sizeBytes": 15294,
+      "category": "inventory",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "knowledge-graph/AUTHORIZATION_GRAPH.md",
+      "sizeBytes": 1253,
+      "category": "knowledge-graph",
+      "manual": "Mixed",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "knowledge-graph/COMPONENT_RELATIONSHIPS.md",
+      "sizeBytes": 1356,
+      "category": "knowledge-graph",
+      "manual": "Mixed",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "knowledge-graph/DATA_FLOW_GRAPH.md",
+      "sizeBytes": 1287,
+      "category": "knowledge-graph",
+      "manual": "Mixed",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "knowledge-graph/EVENT_FLOW_GRAPH.md",
+      "sizeBytes": 1204,
+      "category": "knowledge-graph",
+      "manual": "Mixed",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "knowledge-graph/FIREBASE_RESOURCE_GRAPH.md",
+      "sizeBytes": 1351,
+      "category": "knowledge-graph",
+      "manual": "Mixed",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "knowledge-graph/MODULE_RELATIONSHIPS.md",
+      "sizeBytes": 1169,
+      "category": "knowledge-graph",
+      "manual": "Mixed",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "knowledge-graph/SERVICE_RELATIONSHIPS.md",
+      "sizeBytes": 1217,
+      "category": "knowledge-graph",
+      "manual": "Mixed",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "knowledge-graph/SYSTEM_MAP.md",
+      "sizeBytes": 1506,
+      "category": "knowledge-graph",
+      "manual": "Mixed",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "MODULE_COMPLEXITY.md",
+      "sizeBytes": 1224,
+      "category": "MODULE_COMPLEXITY.md",
+      "manual": "Mixed",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "playbooks/ playbooks_catalog.md",
+      "sizeBytes": 1386,
+      "category": "playbooks",
+      "manual": "Mixed",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "PROJECT_DASHBOARD.md",
+      "sizeBytes": 1131,
+      "category": "PROJECT_DASHBOARD.md",
+      "manual": "Mixed",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "PROJECT_HEALTH.md",
+      "sizeBytes": 839,
+      "category": "PROJECT_HEALTH.md",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "PROJECT_SCORECARD.md",
+      "sizeBytes": 1145,
+      "category": "PROJECT_SCORECARD.md",
+      "manual": "Mixed",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "README.md",
+      "sizeBytes": 427,
+      "category": "README.md",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "releases/releases_intel.md",
+      "sizeBytes": 1270,
+      "category": "releases",
+      "manual": "Mixed",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "roadmap/project_roadmaps.md",
+      "sizeBytes": 1267,
+      "category": "roadmap",
+      "manual": "Mixed",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "runbooks/runbooks_catalog.md",
+      "sizeBytes": 1323,
+      "category": "runbooks",
+      "manual": "Mixed",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "templates/AUDIT_TEMPLATE.md",
+      "sizeBytes": 909,
+      "category": "templates",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "templates/BUGFIX_TEMPLATE.md",
+      "sizeBytes": 345,
+      "category": "templates",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "templates/FEATURE_TEMPLATE.md",
+      "sizeBytes": 365,
+      "category": "templates",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "templates/FILE_MODIFICATION_TEMPLATE.md",
+      "sizeBytes": 688,
+      "category": "templates",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "templates/IMPLEMENTATION_PLAN_TEMPLATE.md",
+      "sizeBytes": 1029,
+      "category": "templates",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "templates/MIGRATION_TEMPLATE.md",
+      "sizeBytes": 746,
+      "category": "templates",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "templates/RELEASE_TEMPLATE.md",
+      "sizeBytes": 710,
+      "category": "templates",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "templates/TASK_TEMPLATE.md",
+      "sizeBytes": 1259,
+      "category": "templates",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "templates/VALIDATION_TEMPLATE.md",
+      "sizeBytes": 842,
+      "category": "templates",
+      "manual": "No",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "TEST_HISTORY.md",
+      "sizeBytes": 941,
+      "category": "TEST_HISTORY.md",
+      "manual": "Mixed",
+      "lastModified": "2026-06-26"
+    },
+    {
+      "path": "TRACEABILITY_MATRIX.md",
+      "sizeBytes": 1351,
+      "category": "TRACEABILITY_MATRIX.md",
+      "manual": "Mixed",
+      "lastModified": "2026-06-26"
+    }
+  ]
+}

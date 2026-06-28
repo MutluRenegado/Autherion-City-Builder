@@ -1,0 +1,7 @@
+{
+  "manifestType": "ARCHITECTURE_MANIFEST",
+  "pattern": "Next.js App Router Enterprise Monolith / Micro-Services Edge",
+  "renderingStrategy": "Hybrid SSG/SSR with dynamic force-dynamic endpoints",
+  "styling": "Vanilla CSS & CSS Modules",
+  "identitySystem": "CaliumHQ Central Application Identity"
+}
