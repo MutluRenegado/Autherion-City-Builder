@@ -4,7 +4,7 @@
   "author": "ANM Digital Labs (https://atherion.xyz)",
   "private": true,
   "license": "UNLICENSED",
-  "version": "1.0.1",
+  "version": "4.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
