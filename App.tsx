@@ -47,36 +47,44 @@ if (typeof window !== 'undefined') {
 // Initialize grid with beautiful central starting town layout (roads, houses, shops, factories, parks)
 const createInitialGrid = (): Grid => {
   const grid: Grid = [];
-  const center = GRID_SIZE / 2;
+  const center = Math.floor(GRID_SIZE / 2);
 
   for (let y = 0; y < GRID_SIZE; y++) {
     const row: TileData[] = [];
+    const chunkY = Math.floor(y / 10);
     for (let x = 0; x < GRID_SIZE; x++) {
-      row.push({ x, y, buildingType: BuildingType.None });
+      const chunkX = Math.floor(x / 10);
+      row.push({ 
+        x, 
+        y, 
+        buildingType: BuildingType.None,
+        objectId: `obj_${x}_${y}`,
+        chunkId: `chunk_${chunkX}_${chunkY}`,
+        ownerId: 'player_local',
+        timestamp: Date.now(),
+        version: 1,
+        upgradeLevel: 1,
+        constructionProgress: 100
+      });
     }
     grid.push(row);
   }
 
-  // Pre-place starter roads forming a small central hub (center is around 7)
-  // Horizontal street
-  for (let x = 5; x <= 9; x++) {
-    grid[7][x].buildingType = BuildingType.Road;
+  // Pre-place starter roads forming a central hub around center
+  for (let x = center - 2; x <= center + 2; x++) {
+    grid[center][x].buildingType = BuildingType.Road;
   }
-  // Vertical street crossing the horizontal street
-  for (let y = 5; y <= 9; y++) {
-    grid[y][7].buildingType = BuildingType.Road;
+  for (let y = center - 2; y <= center + 2; y++) {
+    grid[y][center].buildingType = BuildingType.Road;
   }
 
-  // Pre-place beautiful starter buildings connected to our roads
-  grid[6][6].buildingType = BuildingType.Residential; // Starter House
-  grid[6][8].buildingType = BuildingType.Residential; // Starter House
-  grid[8][6].buildingType = BuildingType.Residential; // Starter House
-
-  grid[8][8].buildingType = BuildingType.Commercial;  // Starter Shop
-
-  grid[9][8].buildingType = BuildingType.Industrial;  // Starter Factory
-
-  grid[5][6].buildingType = BuildingType.Park;        // Starter Park
+  // Starter buildings around the central intersection
+  grid[center - 1][center - 1].buildingType = BuildingType.Residential;
+  grid[center - 1][center + 1].buildingType = BuildingType.Residential;
+  grid[center + 1][center - 1].buildingType = BuildingType.Residential;
+  grid[center + 1][center + 1].buildingType = BuildingType.Commercial;
+  grid[center + 2][center + 1].buildingType = BuildingType.Industrial;
+  grid[center - 2][center - 1].buildingType = BuildingType.Park;
 
   return grid;
 };

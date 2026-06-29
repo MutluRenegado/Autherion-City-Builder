@@ -1,0 +1,30 @@
+{
+  "grass": {
+    "id": "grass",
+    "name": "Grassland",
+    "color": "#10b981",
+    "buildable": true,
+    "movementCost": 1.0
+  },
+  "water": {
+    "id": "water",
+    "name": "Water Body",
+    "color": "#3b82f6",
+    "buildable": false,
+    "movementCost": 99.0
+  },
+  "sand": {
+    "id": "sand",
+    "name": "Coastal Sand",
+    "color": "#fef08a",
+    "buildable": true,
+    "movementCost": 1.5
+  },
+  "rock": {
+    "id": "rock",
+    "name": "Rocky Ridge",
+    "color": "#6b7280",
+    "buildable": false,
+    "movementCost": 5.0
+  }
+}

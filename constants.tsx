@@ -5,7 +5,8 @@
 import { BuildingConfig, BuildingType, WeatherType } from './types';
 
 // Map Settings
-export const GRID_SIZE = 15;
+export const GRID_SIZE = 100; // 100x100 playable world (10,000 tiles)
+export const CHUNK_SIZE = 10; // 10x10 tiles per chunk (100 chunks total)
 
 // Game Settings
 export const TICK_RATE_MS = 2000; // Game loop updates every 2 seconds
@@ -64,6 +65,33 @@ export const BUILDINGS: Record<BuildingType, BuildingConfig> = {
     description: 'Looks nice.',
     color: '#4ade80', // green-400
     popGen: 1,
+    incomeGen: 0,
+  },
+  [BuildingType.Services]: {
+    type: BuildingType.Services,
+    cost: 150,
+    name: 'Services',
+    description: 'Public services and health.',
+    color: '#a855f7', // purple-500
+    popGen: 3,
+    incomeGen: 5,
+  },
+  [BuildingType.Utilities]: {
+    type: BuildingType.Utilities,
+    cost: 120,
+    name: 'Utilities',
+    description: 'Power and infrastructure.',
+    color: '#f97316', // orange-500
+    popGen: 0,
+    incomeGen: 10,
+  },
+  [BuildingType.Decorations]: {
+    type: BuildingType.Decorations,
+    cost: 80,
+    name: 'Decorations',
+    description: 'Beautify your city.',
+    color: '#22c55e', // green-500
+    popGen: 2,
     incomeGen: 0,
   },
 };

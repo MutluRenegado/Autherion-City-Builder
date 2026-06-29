@@ -9,6 +9,7 @@ import * as THREE from 'three';
 import { MathUtils } from 'three';
 import { Grid, BuildingType, TileData, WeatherType } from '../types';
 import { GRID_SIZE, BUILDINGS } from '../constants';
+import { chunkManager } from '../engine/ChunkManager';
 
 // Fix for TypeScript not recognizing R3F elements in JSX
 declare global {
@@ -234,6 +235,33 @@ const ProceduralBuilding = React.memo(({ type, baseColor, x, y, opacity = 1, tra
                     </group>
                     )
                 })}
+              </group>
+            );
+          case BuildingType.Services:
+            return (
+              <>
+                <mesh {...commonProps} material={mainMat} geometry={boxGeo} position={[0, 0.4, 0]} scale={[0.8, 0.8, 0.8]} />
+                <mesh {...commonProps} material={roofMat} geometry={cylinderGeo} position={[0, 0.9, 0]} scale={[0.3, 0.2, 0.3]} />
+                <mesh {...commonProps} material={new THREE.MeshStandardMaterial({ color: '#ef4444' })} geometry={boxGeo} position={[0, 0.4, 0.41]} scale={[0.2, 0.2, 0.05]} />
+              </>
+            );
+          case BuildingType.Utilities:
+            return (
+              <>
+                <mesh {...commonProps} material={mainMat} geometry={cylinderGeo} position={[-0.2, 0.5, -0.2]} scale={[0.3, 1, 0.3]} />
+                <mesh {...commonProps} material={accentMat} geometry={boxGeo} position={[0.2, 0.3, 0.2]} scale={[0.5, 0.6, 0.5]} />
+                <mesh {...commonProps} material={new THREE.MeshStandardMaterial({ color: '#facc15' })} geometry={coneGeo} position={[-0.2, 1.1, -0.2]} scale={[0.1, 0.3, 0.1]} />
+              </>
+            );
+          case BuildingType.Decorations:
+            return (
+              <group position={[0, -yOffset - 0.29, 0]}>
+                <mesh receiveShadow rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.01, 0]}>
+                  <planeGeometry args={[0.9, 0.9]} />
+                  <meshStandardMaterial color="#a7f3d0" />
+                </mesh>
+                <mesh castShadow receiveShadow material={new THREE.MeshStandardMaterial({ color: '#fbbf24', metalness: 0.8, roughness: 0.2 })} geometry={cylinderGeo} position={[0, 0.3, 0]} scale={[0.3, 0.6, 0.3]} />
+                <mesh castShadow receiveShadow material={new THREE.MeshStandardMaterial({ color: '#38bdf8' })} geometry={sphereGeo} position={[0, 0.7, 0]} scale={0.25} />
               </group>
             );
           case BuildingType.Road:
@@ -800,6 +828,26 @@ const Cursor = ({ x, y, color }: { x: number, y: number, color: string }) => {
 };
 
 
+// Camera Controller and Chunk Streaming Engine
+const CameraControllerAndChunkStreamer = ({ onUpdateActiveChunks }: { onUpdateActiveChunks: (keys: Set<string>) => void }) => {
+  const { controls } = useThree();
+  const lastTarget = useRef<THREE.Vector3>(new THREE.Vector3());
+
+  useFrame(() => {
+    if (controls) {
+      const mapControls = controls as any;
+      const target = mapControls.target as THREE.Vector3;
+      if (target && target.distanceToSquared(lastTarget.current) > 0.5) {
+        lastTarget.current.copy(target);
+        const activeKeys = chunkManager.getActiveChunkKeys(target.x, target.z, 3);
+        onUpdateActiveChunks(activeKeys);
+      }
+    }
+  });
+
+  return null;
+};
+
 interface IsoMapProps {
   grid: Grid;
   onTileClick: (x: number, y: number) => void;
@@ -810,6 +858,7 @@ interface IsoMapProps {
 
 const IsoMap: React.FC<IsoMapProps> = ({ grid, onTileClick, hoveredTool, population, weather }) => {
   const [hoveredTile, setHoveredTile] = useState<{x: number, y: number} | null>(null);
+  const [activeChunkKeys, setActiveChunkKeys] = useState<Set<string>>(() => chunkManager.getActiveChunkKeys(0, 0, 3));
 
   const handleHover = useCallback((x: number, y: number) => {
     setHoveredTile({ x, y });
@@ -873,12 +922,14 @@ const IsoMap: React.FC<IsoMapProps> = ({ grid, onTileClick, hoveredTool, populat
         <MapControls 
           enableRotate={true}
           enableZoom={true}
-          minZoom={20}
-          maxZoom={120}
+          minZoom={10}
+          maxZoom={150}
           maxPolarAngle={Math.PI / 2.2}
           minPolarAngle={0.1}
           target={[0,-0.5,0]}
         />
+
+        <CameraControllerAndChunkStreamer onUpdateActiveChunks={setActiveChunkKeys} />
 
         <ambientLight intensity={ambientIntensity} color={ambientColor} />
         <directionalLight
@@ -901,6 +952,11 @@ const IsoMap: React.FC<IsoMapProps> = ({ grid, onTileClick, hoveredTool, populat
         <group>
           {grid.map((row, y) =>
             row.map((tile, x) => {
+              const chunkX = Math.floor(x / 10);
+              const chunkY = Math.floor(y / 10);
+              const chunkKey = `chunk_${chunkX}_${chunkY}`;
+              if (!activeChunkKeys.has(chunkKey)) return null;
+
               // Calculate world position once per tile
               const [wx, _, wz] = gridToWorld(x, y);
               

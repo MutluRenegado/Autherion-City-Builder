@@ -9,6 +9,9 @@ export enum BuildingType {
   Commercial = 'Commercial',
   Industrial = 'Industrial',
   Park = 'Park',
+  Services = 'Services',
+  Utilities = 'Utilities',
+  Decorations = 'Decorations',
 }
 
 export enum WeatherType {
@@ -32,8 +35,21 @@ export interface TileData {
   x: number;
   y: number;
   buildingType: BuildingType;
-  // Suggested by AI for visual variety later
   variant?: number;
+  objectId?: string;
+  chunkId?: string;
+  ownerId?: string;
+  timestamp?: number;
+  version?: number;
+  upgradeLevel?: number;
+  constructionProgress?: number;
+}
+
+export interface ChunkData {
+  id: string;
+  chunkX: number;
+  chunkY: number;
+  tiles: TileData[][];
 }
 
 export type Grid = TileData[][];

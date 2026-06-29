@@ -1,0 +1,23 @@
+{
+  "solar_grid": {
+    "id": "solar_grid",
+    "name": "Solar Power Grid",
+    "cost": 1500,
+    "unlocked": false,
+    "description": "Increases power generation output by 25%."
+  },
+  "water_recycling": {
+    "id": "water_recycling",
+    "name": "Water Recycling System",
+    "cost": 2000,
+    "unlocked": false,
+    "description": "Reduces building water consumption across all zones."
+  },
+  "automated_transit": {
+    "id": "automated_transit",
+    "name": "Automated Transit Networks",
+    "cost": 5000,
+    "unlocked": false,
+    "description": "Boosts commercial income and citizen travel speeds."
+  }
+}

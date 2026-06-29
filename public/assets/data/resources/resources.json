@@ -1,0 +1,34 @@
+{
+  "money": {
+    "id": "money",
+    "name": "Treasury",
+    "symbol": "$",
+    "initial": 1000,
+    "maxCap": 9999999,
+    "description": "City funds used for construction and maintenance."
+  },
+  "population": {
+    "id": "population",
+    "name": "Citizens",
+    "symbol": "👥",
+    "initial": 0,
+    "maxCap": 50000,
+    "description": "Total population inhabiting the city."
+  },
+  "power": {
+    "id": "power",
+    "name": "Power Grid",
+    "symbol": "⚡",
+    "initial": 50,
+    "maxCap": 5000,
+    "description": "Electrical capacity generated and consumed."
+  },
+  "water": {
+    "id": "water",
+    "name": "Water Supply",
+    "symbol": "💧",
+    "initial": 50,
+    "maxCap": 5000,
+    "description": "Clean water supply for residential and commercial zones."
+  }
+}
