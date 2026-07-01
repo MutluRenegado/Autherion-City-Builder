@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { governanceVotingService, GovernanceProposal } from '../../services/voting';
+import { votingService, GovernanceProposal } from '../../services/social/VotingService';
 import { Vote, CheckCircle2, XCircle, Clock, Plus, X } from 'lucide-react';
+
+const governanceVotingService = votingService as any;
 
 interface WorkspaceVotingModalProps {
   isOpen: boolean;

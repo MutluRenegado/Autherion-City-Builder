@@ -1,1 +1,0 @@
-# Configuration Change Protocol

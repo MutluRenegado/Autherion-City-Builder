@@ -9,8 +9,14 @@ import { SimulationLoop } from './simulation/SimulationLoop';
 import { eventBus, EventBus } from './events/EventBus';
 import { DemographicSystem } from './ecs/systems/DemographicSystem';
 import { EconomyEngine } from './simulation/systems/EconomyEngine';
+import { ProductionSystem } from './simulation/systems/ProductionSystem';
+import { ConsumptionSystem } from './simulation/systems/ConsumptionSystem';
+import { LifeSimulationSystem } from './simulation/systems/LifeSimulationSystem';
+import { EmploymentSystem } from './simulation/systems/EmploymentSystem';
+import { CompanySystem } from './simulation/systems/CompanySystem';
 import { UtilitySystem } from './ecs/systems/UtilitySystem';
 import { dataManager } from './data/DataManager';
+import { storytellerService } from './storyteller/StorytellerService';
 
 // Import 18 Modular Subsystems
 import { IEngineModule } from './interfaces/IEngineModule';
@@ -70,6 +76,11 @@ export class EngineCore {
     // Register legacy ECS systems
     this.ecs.addSystem(new DemographicSystem());
     this.ecs.addSystem(new EconomyEngine());
+    this.ecs.addSystem(new ProductionSystem());
+    this.ecs.addSystem(new ConsumptionSystem());
+    this.ecs.addSystem(new LifeSimulationSystem());
+    this.ecs.addSystem(new EmploymentSystem());
+    this.ecs.addSystem(new CompanySystem());
     this.ecs.addSystem(new UtilitySystem());
 
     // Instantiate 18 Modular Engine Subsystems
@@ -125,6 +136,7 @@ export class EngineCore {
 
   public async init(): Promise<void> {
     await dataManager.loadAllData();
+    storytellerService.initialize();
     for (const mod of this.subsystems.values()) {
       await mod.init();
     }

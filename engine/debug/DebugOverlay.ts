@@ -13,7 +13,8 @@ export class DebugOverlay {
 
   private constructor() {
     // Enabled only in non-production environments
-    this.isEnabled = import.meta.env ? !!import.meta.env.DEV : true;
+    const isDev = (import.meta as any).env ? (import.meta as any).env.DEV : true;
+    this.isEnabled = isDev;
   }
 
   public static getInstance(): DebugOverlay {

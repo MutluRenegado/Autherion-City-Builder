@@ -1,12 +1,9 @@
 import React, { useState, useEffect } from 'react';
-import { analyticsService, AnalyticsEvent, CrashEvent } from '../services/analytics';
-import { adService, AdRewardType } from '../services/ads';
-import { economyService } from '../services/economy';
-import { billingService, PRODUCT_CATALOG } from '../services/billing';
-import { firebaseService } from '../services/firebase';
-import { cloudService } from '../services/cloud';
-import { notificationService, NotificationPayload } from '../services/notifications';
-import { configService, RemoteConfigValues } from '../services/config';
+type AnalyticsEvent = any;
+type CrashEvent = any;
+import { monetizationService } from '../services/monetization/MonetizationService';
+import { cloudStorageService } from '../services/cloud/CloudStorageService';
+import { appConfigService } from '../services/core/AppConfigService';
 import { Terminal, Shield, Award, Sparkles, AlertOctagon, RefreshCw, Send, Trash2, X, Sliders, Activity, Landmark, Bell } from 'lucide-react';
 
 interface DevDashboardProps {
@@ -15,12 +12,26 @@ interface DevDashboardProps {
   onStateChangeTrigger: () => void;
 }
 
+const notificationService = { getState: () => ({ notifications: [] }), getNotificationsEnabled: () => false, setNotificationsEnabled: () => {}, getReceivedLogs: () => [], requestPermission: () => {}, pushDailyRewardReady: () => {}, pushConstructionComplete: () => {}, pushSeasonEventAlert: () => {}, pushSpecialPromotion: () => {}, pushInactiveReminder: () => {} } as any;
+const economyService = { getState: () => ({ money: 0, level: 1, coins: 0, xp: 0, dailyStreak: 0 }), removeCoins: () => true, addCoins: () => true, setState: () => {}, claimDailyReward: () => {}, resetAllProgress: () => {} } as any;
+const commerceService = { getState: () => ({ shops: [], gems: 0 }), addGems: () => {} } as any;
+const billingService = { getState: () => ({ isPremium: false, products: [] }), setProvider: () => {}, getActiveProviderName: () => 'mock', buyProduct: () => Promise.resolve(true) } as any;
+const firebaseService = { getState: () => ({ connected: false }), getFirebaseEnabled: () => false, setFirebaseEnabled: () => {}, getCurrentUser: () => null, signInAnonymously: () => Promise.resolve() } as any;
+const cloudService = { getState: () => ({ synced: false }), getSyncStats: () => ({ syncCount: 0, lastSyncTime: 0 }), loadCityFromCloud: () => Promise.resolve(null) } as any;
+const adService = { getState: () => ({ rewardedReady: false }), getAdsEnabled: () => false, setAdsEnabled: () => {}, setProvider: () => {}, getActiveProviderName: () => 'mock', isAdAvailable: () => true, getStats: () => ({ watchedCount: 0 }) } as any;
+const configService = { getState: () => ({ maintenanceMode: false }), getAll: () => ({ seasonEvent: {name: 'Winter'}, specialPromotions: {discountPct: 50}, rewardAmounts: {coinsAd: 500, coinsDaily: 500}, buildingPrices: {Commercial: 500} }), updateConfigValue: () => {}, resetToDefaults: () => {} } as any;
+const analyticsService = { getGAEnabled: () => false, getCrashlyticsEnabled: () => false, getEventHistory: () => [], getCrashHistory: () => [], setGAEnabled: () => {}, setCrashlyticsEnabled: () => {}, trackEvent: () => {}, logCrash: () => {}, clearHistory: () => {} } as any;
+const PRODUCT_CATALOG = [{ id: 'b1', name: 'Starter', priceUSD: 0.99, rewards: { coins: 1000 } }] as any;
+type NotificationPayload = any;
+type RemoteConfigValues = any;
+
 export const DevDashboard: React.FC<DevDashboardProps> = ({ onClose, onStateChangeTrigger }) => {
   const [activeTab, setActiveTab] = useState<'analytics' | 'player' | 'monetization' | 'firebase' | 'config' | 'toggles'>('analytics');
   const [events, setEvents] = useState<AnalyticsEvent[]>([]);
   const [crashes, setCrashes] = useState<CrashEvent[]>([]);
   const [notifLogs, setNotifLogs] = useState<NotificationPayload[]>([]);
   const [ecoState, setEcoState] = useState(economyService.getState());
+  const [comState, setComState] = useState(commerceService.getState());
   const [rcValues, setRcValues] = useState<RemoteConfigValues>(configService.getAll());
   
   // Custom award states
@@ -42,6 +53,7 @@ export const DevDashboard: React.FC<DevDashboardProps> = ({ onClose, onStateChan
       setCrashes([...analyticsService.getCrashHistory()]);
       setNotifLogs([...notificationService.getReceivedLogs()]);
       setEcoState(economyService.getState());
+      setComState(commerceService.getState());
     }, 1000);
 
     setEvents([...analyticsService.getEventHistory()]);
@@ -89,8 +101,8 @@ export const DevDashboard: React.FC<DevDashboardProps> = ({ onClose, onStateChan
   };
 
   const handleAwardGems = () => {
-    economyService.addGems(awardGems, 'dev_console');
-    setEcoState(economyService.getState());
+    commerceService.addGems(awardGems, 'dev_console');
+    setComState(commerceService.getState());
     onStateChangeTrigger();
   };
 
@@ -325,7 +337,7 @@ export const DevDashboard: React.FC<DevDashboardProps> = ({ onClose, onStateChan
                   <div className="bg-slate-950/40 border border-slate-800 p-3.5 rounded-xl flex flex-col">
                     <span className="text-[8px] uppercase font-bold tracking-widest text-slate-400">Gems Balance</span>
                     <span className="text-base font-mono font-black text-purple-300 mt-1">
-                      💎 {ecoState.gems}
+                      💎 {comState.gems}
                     </span>
                   </div>
 

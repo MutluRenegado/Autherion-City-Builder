@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { cityChatService, ChatMessage } from '../../services/chat';
-import { activityLogService, ActivityEvent } from '../../services/activity';
+import { chatService, ChatMessage } from '../../services/social/ChatService';
+import { historyService } from '../../services/history';
 import { MessageSquare, Activity, Send, Pin, Shield, X } from 'lucide-react';
 
 interface CityChatDrawerProps {
@@ -11,13 +11,19 @@ interface CityChatDrawerProps {
 export const CityChatDrawer: React.FC<CityChatDrawerProps> = ({ isOpen, onClose }) => {
   const [activeTab, setActiveTab] = useState<'chat' | 'activity'>('chat');
   const [messages, setMessages] = useState<ChatMessage[]>([]);
-  const [activities, setActivities] = useState<ActivityEvent[]>([]);
+  const [activities, setActivities] = useState<any[]>([]);
   const [inputText, setInputText] = useState('');
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const unsubChat = cityChatService.onMessagesUpdated(msgs => setMessages([...msgs]));
-    const unsubAct = activityLogService.onLogsUpdated(acts => setActivities([...acts]));
+    const unsubChat = chatService.onMessagesUpdated(msgs => setMessages([...msgs]));
+    const unsubAct = historyService.onLogsUpdated(acts => setActivities(acts.map(a => ({
+      id: a.id,
+      timestamp: a.timestamp,
+      actorName: 'System',
+      action: a.title,
+      details: a.description
+    }))));
     return () => {
       unsubChat();
       unsubAct();
@@ -35,7 +41,7 @@ export const CityChatDrawer: React.FC<CityChatDrawerProps> = ({ isOpen, onClose 
   const handleSend = (e: React.FormEvent) => {
     e.preventDefault();
     if (!inputText.trim()) return;
-    cityChatService.sendMessage('team', inputText.trim());
+    chatService.sendMessage('team', inputText.trim());
     setInputText('');
   };
 

@@ -1,6 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { aiAdvisorsEngine, AIAdvisorReport } from '../../services/aiAdvisors';
-import { aiServiceManager } from '../../services/ai';
+import { aiAdvisorsEngine, AIAdvisorReport, aiServiceManager } from '../../services/ai/AIService';
 import { CityStats, Grid } from '../../types';
 import { Bot, TrendingUp, CheckCircle, Lightbulb, X } from 'lucide-react';
 

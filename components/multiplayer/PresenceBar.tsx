@@ -1,26 +1,21 @@
 import React, { useState, useEffect } from 'react';
-import { realtimeMultiplayerEngine, RemoteUserPresence, TileLockInfo } from '../../services/multiplayer';
+import { presenceService, PlayerPresence } from '../../services/social/PresenceService';
+import { eventBus } from '../../engine/events/EventBus';
 import { Users, Lock, Wifi } from 'lucide-react';
 
 interface PresenceBarProps {
-  onOpenWorkspaceModal: () => void;
+  onOpenWorkspaceModal?: () => void;
 }
 
 export const PresenceBar: React.FC<PresenceBarProps> = ({ onOpenWorkspaceModal }) => {
-  const [presences, setPresences] = useState<RemoteUserPresence[]>([]);
-  const [locks, setLocks] = useState<Record<string, TileLockInfo>>({});
+  const [presences, setPresences] = useState<PlayerPresence[]>([]);
+  const [locks, setLocks] = useState<Record<string, any>>({});
 
   useEffect(() => {
-    const unsubPresence = realtimeMultiplayerEngine.onPresenceUpdated((newPresences) => {
-      setPresences(newPresences);
-    });
-    const unsubLocks = realtimeMultiplayerEngine.onLocksUpdated((newLocks) => {
-      setLocks(newLocks);
-    });
-
+    const updatePresence = (data: PlayerPresence[]) => setPresences(data);
+    eventBus.on('PRESENCES_UPDATED', updatePresence);
     return () => {
-      unsubPresence();
-      unsubLocks();
+      // no-op off for now if not strictly implemented, but we should rely on state
     };
   }, []);
 
@@ -48,15 +43,15 @@ export const PresenceBar: React.FC<PresenceBarProps> = ({ onOpenWorkspaceModal }
           ) : (
             presences.map(p => (
               <div 
-                key={p.uid} 
+                key={p.id} 
                 className="relative group flex items-center bg-slate-800/90 border border-slate-700 rounded-full px-3 py-1 text-xs sm:text-sm text-white font-bold"
-                title={`${p.displayName} (Tool: ${p.currentTool || 'none'})`}
+                title={`${p.name} (Tool: ${p.activeTool || 'none'})`}
               >
                 <div className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse mr-2 shrink-0" />
-                <span>{p.displayName}</span>
-                {p.currentTool && p.currentTool !== 'none' && (
+                <span>{p.name}</span>
+                {p.activeTool && p.activeTool !== 'none' && (
                   <span className="ml-2 text-xs text-cyan-300 font-mono bg-cyan-950 px-2 py-0.5 rounded border border-cyan-800/60">
-                    {p.currentTool}
+                    {p.activeTool}
                   </span>
                 )}
               </div>

@@ -39,24 +39,97 @@ export const BUILDINGS: Record<BuildingType, BuildingConfig> = {
     color: '#f87171', // red-400
     popGen: 5,
     incomeGen: 0,
+    housingCap: 5,
   },
-  [BuildingType.Commercial]: {
-    type: BuildingType.Commercial,
+  [BuildingType.LumberCamp]: {
+    type: BuildingType.LumberCamp,
+    cost: 150,
+    name: 'Lumber Camp',
+    description: 'Chops wood.',
+    color: '#8b5a2b', // brown
+    popGen: 0,
+    incomeGen: 0,
+    workersReq: 5,
+  },
+  [BuildingType.Mine]: {
+    type: BuildingType.Mine,
+    cost: 300,
+    name: 'Mine',
+    description: 'Extracts ores and coal.',
+    color: '#4b5563', // gray-600
+    popGen: 0,
+    incomeGen: 0,
+    workersReq: 15,
+  },
+  [BuildingType.Farm]: {
+    type: BuildingType.Farm,
     cost: 200,
-    name: 'Shop',
-    description: '+$15/day',
-    color: '#60a5fa', // blue-400
+    name: 'Farm',
+    description: 'Grows grain.',
+    color: '#eab308', // yellow-500
     popGen: 0,
-    incomeGen: 15,
+    incomeGen: 0,
+    workersReq: 10,
   },
-  [BuildingType.Industrial]: {
-    type: BuildingType.Industrial,
-    cost: 400,
-    name: 'Factory',
-    description: '+$40/day',
-    color: '#facc15', // yellow-400
+  [BuildingType.WaterPump]: {
+    type: BuildingType.WaterPump,
+    cost: 120,
+    name: 'Water Pump',
+    description: 'Pumps water for the city.',
+    color: '#3b82f6', // blue-500
     popGen: 0,
-    incomeGen: 40,
+    incomeGen: 0,
+    workersReq: 2,
+  },
+  [BuildingType.Workshop]: {
+    type: BuildingType.Workshop,
+    cost: 250,
+    name: 'Workshop',
+    description: 'Crafts basic hand tools.',
+    color: '#b45309', // amber-700
+    popGen: 0,
+    incomeGen: 0,
+    workersReq: 8,
+  },
+  [BuildingType.Blacksmith]: {
+    type: BuildingType.Blacksmith,
+    cost: 500,
+    name: 'Blacksmith',
+    description: 'Forges iron tools.',
+    color: '#1f2937', // gray-800
+    popGen: 0,
+    incomeGen: 0,
+    workersReq: 12,
+  },
+  [BuildingType.Mill]: {
+    type: BuildingType.Mill,
+    cost: 350,
+    name: 'Mill',
+    description: 'Grinds grain into flour.',
+    color: '#fcd34d', // amber-300
+    popGen: 0,
+    incomeGen: 0,
+    workersReq: 5,
+  },
+  [BuildingType.Bakery]: {
+    type: BuildingType.Bakery,
+    cost: 400,
+    name: 'Bakery',
+    description: 'Bakes fresh bread.',
+    color: '#d97706', // amber-600
+    popGen: 0,
+    incomeGen: 0,
+    workersReq: 3,
+  },
+  [BuildingType.Market]: {
+    type: BuildingType.Market,
+    cost: 800,
+    name: 'Marketplace',
+    description: 'Allows citizen trade & commerce.',
+    color: '#8b5cf6', // violet-500
+    popGen: 0,
+    incomeGen: 50, // Markets still generate a little base tax
+    workersReq: 8,
   },
   [BuildingType.Park]: {
     type: BuildingType.Park,
@@ -75,16 +148,9 @@ export const BUILDINGS: Record<BuildingType, BuildingConfig> = {
     color: '#a855f7', // purple-500
     popGen: 3,
     incomeGen: 5,
+    workersReq: 10,
   },
-  [BuildingType.Utilities]: {
-    type: BuildingType.Utilities,
-    cost: 120,
-    name: 'Utilities',
-    description: 'Power and infrastructure.',
-    color: '#f97316', // orange-500
-    popGen: 0,
-    incomeGen: 10,
-  },
+
   [BuildingType.Decorations]: {
     type: BuildingType.Decorations,
     cost: 80,
@@ -114,46 +180,33 @@ export const WEATHERS: Record<WeatherType, WeatherConfig> = {
     incomeMultiplier: 1.0,
     color: "bg-amber-500 border-amber-400 text-amber-950 shadow-amber-500/20",
     icon: "☀️",
-    buildingModifiers: {
-      [BuildingType.Commercial]: 1.15,
-    }
+    buildingModifiers: {}
   },
   [WeatherType.Rainy]: {
     type: WeatherType.Rainy,
-    name: "Gentle Showers",
-    description: "Rain nourishes the island. Parks grow faster, but commercial sales drop.",
-    incomeMultiplier: 0.95,
-    color: "bg-blue-600 border-blue-500 text-blue-50 shadow-blue-500/20",
+    name: "Rainy",
+    description: "Rain helps crops.",
+    incomeMultiplier: 1.0,
+    color: "bg-blue-500 border-blue-400 text-blue-950",
     icon: "🌧️",
-    buildingModifiers: {
-      [BuildingType.Commercial]: 0.80,
-      [BuildingType.Industrial]: 1.05,
-      [BuildingType.Park]: 2.0, // Double population growth!
-    }
+    buildingModifiers: {}
   },
   [WeatherType.Snowy]: {
     type: WeatherType.Snowy,
-    name: "Winter Snowfall",
-    description: "Snow blankets the grid! Heating costs and cold weather reduce income.",
-    incomeMultiplier: 0.85,
-    color: "bg-cyan-100 border-cyan-300 text-cyan-900 shadow-cyan-300/25",
+    name: "Snowy",
+    description: "Cold.",
+    incomeMultiplier: 0.8,
+    color: "bg-gray-200 border-gray-300 text-gray-800",
     icon: "❄️",
-    buildingModifiers: {
-      [BuildingType.Residential]: 0.90,
-      [BuildingType.Commercial]: 0.80,
-      [BuildingType.Industrial]: 0.85,
-    }
+    buildingModifiers: {}
   },
   [WeatherType.Stormy]: {
     type: WeatherType.Stormy,
-    name: "Thunderstorm",
-    description: "Severe lightning and heavy winds disrupt operations, reducing income.",
-    incomeMultiplier: 0.75,
-    color: "bg-indigo-900 border-indigo-700 text-indigo-200 animate-pulse shadow-indigo-900/40",
+    name: "Stormy",
+    description: "Dangerous.",
+    incomeMultiplier: 0.5,
+    color: "bg-gray-800 border-gray-900 text-white",
     icon: "⛈️",
-    buildingModifiers: {
-      [BuildingType.Commercial]: 0.60,
-      [BuildingType.Industrial]: 0.80,
-    }
+    buildingModifiers: {}
   }
 };

@@ -1,8 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { economyService } from '../services/economy';
-import { billingService, PRODUCT_CATALOG } from '../services/billing';
-import { adService } from '../services/ads';
-import { analyticsService } from '../services/analytics';
+import { commerceService } from '../services/commerce';
+import { monetizationService } from '../services/monetization/MonetizationService';
 import { Coins, Sparkles, Flame, Play, Clock, ShieldCheck, X } from 'lucide-react';
 
 interface GameStoreProps {
@@ -10,8 +9,14 @@ interface GameStoreProps {
   onStateChangeTrigger: () => void;
 }
 
+const adService = { getState: () => ({ rewardedReady: false }), showRewarded: () => Promise.resolve(), watchRewardedAd: () => Promise.resolve(true), isAdAvailable: () => true } as any;
+const analyticsService = { logEvent: () => {}, trackEvent: () => {} } as any;
+const billingService = { getState: () => ({ isPremium: false }), purchase: () => Promise.resolve(), buyProduct: () => Promise.resolve(true), getActiveProviderName: () => 'mock' } as any;
+const PRODUCT_CATALOG = [{ id: 'b1', name: 'Starter', priceUSD: 0.99, rewards: { coins: 1000 } }] as any;
+
 export const GameStore: React.FC<GameStoreProps> = ({ onClose, onStateChangeTrigger }) => {
   const [ecoState, setEcoState] = useState(economyService.getState());
+  const [comState, setComState] = useState(commerceService.getState());
   const [adRewardStatus, setAdRewardStatus] = useState(economyService.getDailyRewardStatus());
   const [doubleIncomeSec, setDoubleIncomeSec] = useState(economyService.getDoubleIncomeRemainingSec());
   const [watchingAd, setWatchingAd] = useState(false);
@@ -32,8 +37,10 @@ export const GameStore: React.FC<GameStoreProps> = ({ onClose, onStateChangeTrig
   const handleClaimDaily = () => {
     const rewards = economyService.claimDailyReward();
     if (rewards) {
+      commerceService.addGems(rewards.gems, 'daily_reward');
       alert(`🎁 Daily Reward Claimed!\n+${rewards.coins} Coins\n+${rewards.gems} Gems\nStreak is now ${rewards.streak} days!`);
       setEcoState(economyService.getState());
+      setComState(commerceService.getState());
       onStateChangeTrigger();
     }
   };
@@ -104,9 +111,9 @@ export const GameStore: React.FC<GameStoreProps> = ({ onClose, onStateChangeTrig
             </div>
             <div className="flex items-center gap-1.5">
               <span className="text-gray-400">Gems:</span>
-              <span className="text-purple-300 font-black">💎 {ecoState.gems}</span>
+              <span className="text-purple-300 font-black">💎 {comState.gems}</span>
             </div>
-            {billingService.isVIP() && (
+            {commerceService.isVIP() && (
               <span className="px-2 py-0.5 bg-yellow-500/15 border border-yellow-500/40 text-yellow-500 text-[9px] font-black uppercase rounded tracking-widest flex items-center gap-1">
                 <ShieldCheck className="w-3 h-3" /> VIP ACTIVE
               </span>

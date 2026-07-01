@@ -6,12 +6,20 @@ export enum BuildingType {
   None = 'None',
   Road = 'Road',
   Residential = 'Residential',
-  Commercial = 'Commercial',
-  Industrial = 'Industrial',
   Park = 'Park',
   Services = 'Services',
-  Utilities = 'Utilities',
   Decorations = 'Decorations',
+  
+  // New Industry & Economy Buildings
+  LumberCamp = 'LumberCamp',
+  Mine = 'Mine',
+  Farm = 'Farm',
+  WaterPump = 'WaterPump',
+  Workshop = 'Workshop',
+  Blacksmith = 'Blacksmith',
+  Mill = 'Mill',
+  Bakery = 'Bakery',
+  Market = 'Market'
 }
 
 export enum WeatherType {
@@ -29,6 +37,8 @@ export interface BuildingConfig {
   color: string; // Main color for 3D material
   popGen: number; // Population generation per tick
   incomeGen: number; // Money generation per tick
+  workersReq?: number; // How many workers this building requires
+  housingCap?: number; // How many residents this building holds
 }
 
 export interface TileData {
@@ -37,6 +47,7 @@ export interface TileData {
   buildingType: BuildingType;
   variant?: number;
   objectId?: string;
+  entityId?: number;
   chunkId?: string;
   ownerId?: string;
   timestamp?: number;

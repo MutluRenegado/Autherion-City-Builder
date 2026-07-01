@@ -4,12 +4,15 @@
 */
 import React, { useState, useMemo, useRef, useEffect, useCallback } from 'react';
 import { Canvas, useFrame, useThree, ThreeElements } from '@react-three/fiber';
-import { MapControls, Environment, SoftShadows, Instance, Instances, Float, useTexture, Outlines, OrthographicCamera } from '@react-three/drei';
+import { MapControls, Environment, SoftShadows, Instance, Instances, Float, useTexture, Outlines, OrthographicCamera, Html } from '@react-three/drei';
 import * as THREE from 'three';
 import { MathUtils } from 'three';
 import { Grid, BuildingType, TileData, WeatherType } from '../types';
 import { GRID_SIZE, BUILDINGS } from '../constants';
 import { chunkManager } from '../engine/ChunkManager';
+import { presenceService, PlayerPresence } from '../services/social/PresenceService';
+import { authService } from '../services/social/AuthService';
+import { eventBus } from '../engine/events/EventBus';
 
 // Fix for TypeScript not recognizing R3F elements in JSX
 declare global {
@@ -148,62 +151,101 @@ const ProceduralBuilding = React.memo(({ type, baseColor, x, y, opacity = 1, tra
               );
             }
 
-          case BuildingType.Commercial:
-            if (variant < 40) {
-              // High-rise
-              const height = 1.5 + hash * 1.5;
-              return (
+          case BuildingType.Farm:
+            return (
+              <g transform="translate(0, 0)"> {/* Dummy tag, actually returning R3F elements */}
                 <>
-                  <mesh {...commonProps} material={mainMat} geometry={boxGeo} position={[0, height/2, 0]} scale={[0.7, height, 0.7]} />
-                  {Array.from({ length: Math.floor(height * 3) }).map((_, i) => (
-                    <WindowBlock key={i} position={[0, 0.2 + i * 0.3, 0]} scale={[0.72, 0.15, 0.72]} />
-                  ))}
-                  <mesh {...commonProps} material={accentMat} geometry={boxGeo} position={[0, height + 0.1, 0]} scale={[0.5, 0.2, 0.5]} />
+                  <mesh {...commonProps} material={new THREE.MeshStandardMaterial({color: '#eab308'})} geometry={boxGeo} position={[0, 0.1, 0]} scale={[0.9, 0.2, 0.9]} />
+                  <mesh {...commonProps} material={new THREE.MeshStandardMaterial({color: '#ca8a04'})} geometry={boxGeo} position={[-0.2, 0.25, -0.2]} scale={[0.3, 0.1, 0.3]} />
+                  <mesh {...commonProps} material={new THREE.MeshStandardMaterial({color: '#a16207'})} geometry={cylinderGeo} position={[0.3, 0.3, 0.3]} scale={[0.2, 0.4, 0.2]} />
                 </>
-              );
-            } else if (variant < 70) {
-              // Shop
-              return (
-                <>
-                  <mesh {...commonProps} material={mainMat} geometry={boxGeo} position={[0, 0.4, 0]} scale={[0.9, 0.8, 0.8]} />
-                  <WindowBlock position={[0, 0.3, 0.41]} scale={[0.8, 0.4, 0.05]} />
-                  <mesh {...commonProps} material={new THREE.MeshStandardMaterial({ color: hash > 0.5 ? '#ef4444' : '#3b82f6' })} geometry={boxGeo} position={[0, 0.55, 0.5]} scale={[0.9, 0.1, 0.2]} rotation={[Math.PI/6, 0, 0]} />
-                </>
-              );
-            } else {
-              // Corner store
-               return (
-                <>
-                  <mesh {...commonProps} material={mainMat} geometry={boxGeo} position={[-0.2, 0.5, -0.2]} scale={[0.5, 1, 0.5]} />
-                  <mesh {...commonProps} material={accentMat} geometry={boxGeo} position={[0.1, 0.3, 0.1]} scale={[0.7, 0.6, 0.7]} />
-                  <WindowBlock position={[0.1, 0.3, 0.46]} scale={[0.6, 0.3, 0.05]} />
-                  <mesh {...commonProps} material={new THREE.MeshStandardMaterial({color: '#9ca3af'})} geometry={boxGeo} position={[0.2, 0.65, 0.2]} scale={[0.2, 0.1, 0.2]} />
-                </>
-               )
-            }
+              </g>
+            ).props.children;
 
-          case BuildingType.Industrial:
-            if (variant < 50) {
-              // Factory
-              return (
+          case BuildingType.LumberCamp:
+            return (
+              <g>
                 <>
-                  <mesh {...commonProps} material={mainMat} geometry={boxGeo} position={[0, 0.4, 0]} scale={[0.9, 0.8, 0.8]} />
-                  <mesh {...commonProps} material={roofMat} geometry={boxGeo} position={[-0.2, 0.9, 0]} scale={[0.4, 0.2, 0.8]} rotation={[0,0,Math.PI/4]} />
-                  <mesh {...commonProps} material={roofMat} geometry={boxGeo} position={[0.2, 0.9, 0]} scale={[0.4, 0.2, 0.8]} rotation={[0,0,Math.PI/4]} />
-                  <SmokeStack position={[0.3, 0.4, 0.3]} />
+                  <mesh {...commonProps} material={new THREE.MeshStandardMaterial({color: '#8b5a2b'})} geometry={boxGeo} position={[0, 0.3, 0]} scale={[0.6, 0.6, 0.5]} />
+                  <mesh {...commonProps} material={roofMat} geometry={coneGeo} position={[0, 0.7, 0]} scale={[0.7, 0.3, 0.6]} rotation={[0, Math.PI/4, 0]} />
+                  {/* Logs */}
+                  <mesh {...commonProps} material={new THREE.MeshStandardMaterial({color: '#78350f'})} geometry={cylinderGeo} position={[0.4, 0.1, 0.3]} scale={[0.08, 0.4, 0.08]} rotation={[Math.PI/2, 0, Math.PI/4]} />
+                  <mesh {...commonProps} material={new THREE.MeshStandardMaterial({color: '#78350f'})} geometry={cylinderGeo} position={[0.4, 0.1, 0.1]} scale={[0.08, 0.4, 0.08]} rotation={[Math.PI/2, 0, Math.PI/4]} />
                 </>
-              );
-            } else {
-              // Warehouse
-              return (
+              </g>
+            ).props.children;
+
+          case BuildingType.Mine:
+            return (
+              <g>
                 <>
-                  <mesh {...commonProps} material={mainMat} geometry={boxGeo} position={[-0.2, 0.3, 0]} scale={[0.5, 0.6, 0.9]} />
-                  <mesh {...commonProps} material={accentMat} geometry={cylinderGeo} position={[0.25, 0.4, -0.2]} scale={[0.2, 0.8, 0.2]} />
-                  <mesh {...commonProps} material={accentMat} geometry={cylinderGeo} position={[0.25, 0.4, 0.25]} scale={[0.2, 0.8, 0.2]} />
-                  <mesh {...commonProps} material={new THREE.MeshStandardMaterial({color: '#6b7280'})} geometry={boxGeo} position={[0.25, 0.7, 0]} scale={[0.05, 0.05, 0.5]} />
+                  <mesh {...commonProps} material={new THREE.MeshStandardMaterial({color: '#4b5563'})} geometry={boxGeo} position={[0, 0.4, -0.2]} scale={[0.8, 0.8, 0.5]} />
+                  <mesh {...commonProps} material={new THREE.MeshStandardMaterial({color: '#1f2937'})} geometry={boxGeo} position={[0, 0.2, 0.1]} scale={[0.4, 0.4, 0.6]} />
+                  <mesh {...commonProps} material={new THREE.MeshStandardMaterial({color: '#000000'})} geometry={boxGeo} position={[0, 0.15, 0.41]} scale={[0.2, 0.3, 0.05]} />
                 </>
-              );
-            }
+              </g>
+            ).props.children;
+
+          case BuildingType.WaterPump:
+            return (
+              <g>
+                <>
+                  <mesh {...commonProps} material={new THREE.MeshStandardMaterial({color: '#3b82f6'})} geometry={boxGeo} position={[0, 0.3, 0]} scale={[0.5, 0.6, 0.5]} />
+                  <mesh {...commonProps} material={new THREE.MeshStandardMaterial({color: '#1d4ed8'})} geometry={cylinderGeo} position={[0, 0.7, 0]} scale={[0.3, 0.2, 0.3]} />
+                  <mesh {...commonProps} material={new THREE.MeshStandardMaterial({color: '#1e3a8a'})} geometry={cylinderGeo} position={[0.3, 0.3, 0]} scale={[0.4, 0.1, 0.1]} rotation={[0, 0, Math.PI/2]} />
+                </>
+              </g>
+            ).props.children;
+
+          case BuildingType.Workshop:
+          case BuildingType.Blacksmith:
+            return (
+              <g>
+                <>
+                  <mesh {...commonProps} material={mainMat} geometry={boxGeo} position={[0, 0.35, 0]} scale={[0.7, 0.7, 0.6]} />
+                  <mesh {...commonProps} material={roofMat} geometry={boxGeo} position={[0, 0.8, 0]} scale={[0.8, 0.2, 0.7]} />
+                  <SmokeStack position={[0.2, 0.35, 0]} />
+                  <mesh {...commonProps} material={new THREE.MeshStandardMaterial({color: type === BuildingType.Blacksmith ? '#ef4444' : '#f59e0b'})} geometry={boxGeo} position={[-0.2, 0.2, 0.31]} scale={[0.2, 0.2, 0.05]} />
+                </>
+              </g>
+            ).props.children;
+
+          case BuildingType.Mill:
+            return (
+              <g>
+                <>
+                  <mesh {...commonProps} material={new THREE.MeshStandardMaterial({color: '#fcd34d'})} geometry={cylinderGeo} position={[0, 0.5, 0]} scale={[0.5, 1, 0.5]} />
+                  <mesh {...commonProps} material={new THREE.MeshStandardMaterial({color: '#b45309'})} geometry={coneGeo} position={[0, 1.2, 0]} scale={[0.6, 0.4, 0.6]} />
+                  <mesh {...commonProps} material={new THREE.MeshStandardMaterial({color: '#fef3c7'})} geometry={boxGeo} position={[0, 0.6, 0.25]} scale={[0.8, 0.1, 0.05]} rotation={[0, 0, Math.PI/4]} />
+                  <mesh {...commonProps} material={new THREE.MeshStandardMaterial({color: '#fef3c7'})} geometry={boxGeo} position={[0, 0.6, 0.25]} scale={[0.8, 0.1, 0.05]} rotation={[0, 0, -Math.PI/4]} />
+                </>
+              </g>
+            ).props.children;
+
+          case BuildingType.Bakery:
+            return (
+              <g>
+                <>
+                  <mesh {...commonProps} material={new THREE.MeshStandardMaterial({color: '#d97706'})} geometry={boxGeo} position={[0, 0.3, 0]} scale={[0.6, 0.6, 0.8]} />
+                  <mesh {...commonProps} material={new THREE.MeshStandardMaterial({color: '#b45309'})} geometry={cylinderGeo} position={[0, 0.6, -0.2]} scale={[0.3, 0.6, 0.3]} rotation={[Math.PI/2, 0, 0]} />
+                  <SmokeStack position={[0, 0.3, -0.2]} />
+                </>
+              </g>
+            ).props.children;
+
+          case BuildingType.Market:
+            return (
+              <g>
+                <>
+                  <mesh {...commonProps} material={new THREE.MeshStandardMaterial({color: '#e5e7eb'})} geometry={boxGeo} position={[0, 0.05, 0]} scale={[0.9, 0.1, 0.9]} />
+                  {/* Stalls */}
+                  <mesh {...commonProps} material={new THREE.MeshStandardMaterial({color: '#ef4444'})} geometry={boxGeo} position={[-0.2, 0.2, -0.2]} scale={[0.2, 0.2, 0.2]} />
+                  <mesh {...commonProps} material={new THREE.MeshStandardMaterial({color: '#3b82f6'})} geometry={boxGeo} position={[0.2, 0.2, -0.2]} scale={[0.2, 0.2, 0.2]} />
+                  <mesh {...commonProps} material={new THREE.MeshStandardMaterial({color: '#10b981'})} geometry={boxGeo} position={[-0.2, 0.2, 0.2]} scale={[0.2, 0.2, 0.2]} />
+                  <mesh {...commonProps} material={new THREE.MeshStandardMaterial({color: '#f59e0b'})} geometry={boxGeo} position={[0.2, 0.2, 0.2]} scale={[0.2, 0.2, 0.2]} />
+                </>
+              </g>
+            ).props.children;
 
           case BuildingType.Park:
             const treeCount = 1 + Math.floor(hash * 3);
@@ -236,22 +278,6 @@ const ProceduralBuilding = React.memo(({ type, baseColor, x, y, opacity = 1, tra
                     )
                 })}
               </group>
-            );
-          case BuildingType.Services:
-            return (
-              <>
-                <mesh {...commonProps} material={mainMat} geometry={boxGeo} position={[0, 0.4, 0]} scale={[0.8, 0.8, 0.8]} />
-                <mesh {...commonProps} material={roofMat} geometry={cylinderGeo} position={[0, 0.9, 0]} scale={[0.3, 0.2, 0.3]} />
-                <mesh {...commonProps} material={new THREE.MeshStandardMaterial({ color: '#ef4444' })} geometry={boxGeo} position={[0, 0.4, 0.41]} scale={[0.2, 0.2, 0.05]} />
-              </>
-            );
-          case BuildingType.Utilities:
-            return (
-              <>
-                <mesh {...commonProps} material={mainMat} geometry={cylinderGeo} position={[-0.2, 0.5, -0.2]} scale={[0.3, 1, 0.3]} />
-                <mesh {...commonProps} material={accentMat} geometry={boxGeo} position={[0.2, 0.3, 0.2]} scale={[0.5, 0.6, 0.5]} />
-                <mesh {...commonProps} material={new THREE.MeshStandardMaterial({ color: '#facc15' })} geometry={coneGeo} position={[-0.2, 1.1, -0.2]} scale={[0.1, 0.3, 0.1]} />
-              </>
             );
           case BuildingType.Decorations:
             return (
@@ -859,10 +885,31 @@ interface IsoMapProps {
 const IsoMap: React.FC<IsoMapProps> = ({ grid, onTileClick, hoveredTool, population, weather }) => {
   const [hoveredTile, setHoveredTile] = useState<{x: number, y: number} | null>(null);
   const [activeChunkKeys, setActiveChunkKeys] = useState<Set<string>>(() => chunkManager.getActiveChunkKeys(0, 0, 3));
+  const [remoteCursors, setRemoteCursors] = useState<PlayerPresence[]>([]);
+
+  useEffect(() => {
+    const updateCursors = (data: PlayerPresence[]) => setRemoteCursors(data);
+    eventBus.on('PRESENCES_UPDATED', updateCursors);
+    return () => {
+      // Cleanup handled implicitly, or add off if needed
+    };
+  }, []);
+
+  // Throttle counter for network
+  const throttleRef = useRef(0);
 
   const handleHover = useCallback((x: number, y: number) => {
     setHoveredTile({ x, y });
-  }, []);
+
+    const now = performance.now();
+    if (now - throttleRef.current > 100) {
+      throttleRef.current = now;
+      const myProfile = authService.getCurrentProfile();
+      if (myProfile) {
+        presenceService.broadcastMyPresence(myProfile.name, x, y, BuildingType[hoveredTool] || 'None');
+      }
+    }
+  }, [hoveredTool]);
 
   const handleLeave = useCallback(() => {
     setHoveredTile(null);
@@ -1014,6 +1061,23 @@ const IsoMap: React.FC<IsoMapProps> = ({ grid, onTileClick, hoveredTool, populat
                 color={isBulldoze ? '#ef4444' : (showPreview ? '#ffffff' : '#000000')} 
               />
             )}
+
+            {/* Remote Cursors (Multiplayer) */}
+            {remoteCursors.map(cursor => {
+              const [wx, _, wz] = gridToWorld(cursor.cursorX, cursor.cursorY);
+              return (
+                <group key={cursor.id} position={[wx, 0.5, wz]}>
+                  <Html center zIndexRange={[100, 0]} pointerEvents="none">
+                    <div className="flex flex-col items-center justify-center pointer-events-none drop-shadow-2xl opacity-90 transition-all">
+                      <div className="w-12 h-6 border-2 border-emerald-400 bg-emerald-400/30 rounded shadow-[0_0_15px_rgba(52,211,153,0.8)] -rotate-45 skew-x-[20deg] skew-y-[20deg]" />
+                      <div className="mt-2 bg-slate-900 border border-emerald-500 text-emerald-300 text-[10px] font-bold px-2 py-0.5 rounded shadow-lg">
+                        {cursor.name} <span className="text-slate-400 font-normal">({cursor.activeTool})</span>
+                      </div>
+                    </div>
+                  </Html>
+                </group>
+              );
+            })}
           </group>
         </group>
         

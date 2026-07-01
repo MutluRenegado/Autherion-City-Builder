@@ -5,10 +5,22 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { BuildingType, CityStats, AIGoal, NewsItem } from '../types';
 import { BUILDINGS, WEATHERS } from '../constants';
+import { MarketModal } from './MarketModal';
 import { PresenceBar } from './multiplayer/PresenceBar';
+import { ProgressionState } from '../services/progression';
+import { PROGRESSION_CONFIG } from '../config/progression/progression.config';
+import { progressionService } from '../services/progression';
+
+// Progression UI Imports
+import { NotificationStack } from './progression/NotificationStack';
+import { LevelUpPopup } from './progression/LevelUpPopup';
+import { EraCelebration } from './progression/EraCelebration';
+import { LibraryModal } from './library/LibraryModal';
+import { MayorDashboard } from './MayorDashboard';
 
 interface UIOverlayProps {
   stats: CityStats;
+  progression: ProgressionState;
   selectedTool: BuildingType;
   onSelectTool: (type: BuildingType) => void;
   currentGoal: AIGoal | null;
@@ -29,16 +41,17 @@ interface UIOverlayProps {
   onToggleRegion?: () => void;
   onToggleSettings?: () => void;
   onOpenWorkspaceModal?: () => void;
+  history: any[]; // Used for MayorDashboard analytics
 }
 
 const buildTools = [
   BuildingType.Road,
   BuildingType.Residential,
-  BuildingType.Commercial,
-  BuildingType.Industrial,
+  BuildingType.Market,
+  BuildingType.Workshop,
   BuildingType.Park,
   BuildingType.Services,
-  BuildingType.Utilities,
+  BuildingType.WaterPump,
   BuildingType.Decorations,
   BuildingType.None, // Demolish
 ];
@@ -57,13 +70,13 @@ const getToolIcon = (type: BuildingType) => {
           <div className="w-3 h-3 bg-rose-300 transform rotate-45 -translate-y-0.5"></div>
         </div>
       );
-    case BuildingType.Commercial:
+    case BuildingType.Market:
       return (
         <div className="w-6 h-6 rounded bg-blue-500 border border-blue-300 flex items-center justify-center shadow text-white text-xs">
           🏬
         </div>
       );
-    case BuildingType.Industrial:
+    case BuildingType.Workshop:
       return (
         <div className="w-6 h-6 rounded bg-amber-500 border border-amber-300 flex items-center justify-center shadow text-white text-xs">
           🏭
@@ -81,7 +94,7 @@ const getToolIcon = (type: BuildingType) => {
           🏢
         </div>
       );
-    case BuildingType.Utilities:
+    case BuildingType.WaterPump:
       return (
         <div className="w-6 h-6 rounded bg-orange-500 border border-orange-300 flex items-center justify-center shadow text-amber-200 text-xs font-black">
           ⚡
@@ -106,6 +119,7 @@ const getToolIcon = (type: BuildingType) => {
 
 const UIOverlay: React.FC<UIOverlayProps> = ({
   stats,
+  progression,
   selectedTool,
   onSelectTool,
   currentGoal,
@@ -125,10 +139,14 @@ const UIOverlay: React.FC<UIOverlayProps> = ({
   onToggleAI,
   onToggleRegion,
   onToggleSettings,
-  onOpenWorkspaceModal
+  onOpenWorkspaceModal,
+  history
 }) => {
   const [isMissionCollapsed, setIsMissionCollapsed] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
+  const [showLibrary, setShowLibrary] = useState(false);
+  const [showMarket, setShowMarket] = useState(false);
+  const [showMayorDashboard, setShowMayorDashboard] = useState(false);
   const [activeAccordion, setActiveAccordion] = useState<string | null>('Statistics');
   const weatherConfig = WEATHERS[stats.weather];
   const [currentTime, setCurrentTime] = useState<string>('10:32 AM');
@@ -144,6 +162,7 @@ const UIOverlay: React.FC<UIOverlayProps> = ({
   }, []);
 
   const topActions = [
+    { label: 'City Hall', icon: '🏛️', color: 'text-amber-400', onClick: () => setShowMayorDashboard(true) },
     { label: 'Charts', icon: '📈', color: 'text-sky-400', onClick: onToggleAnalytics },
     { label: 'Store', icon: '🎁', color: 'text-amber-400', onClick: onToggleStore },
     { label: 'Trade', icon: '🛒', color: 'text-emerald-400', onClick: onToggleTrade },
@@ -193,6 +212,53 @@ const UIOverlay: React.FC<UIOverlayProps> = ({
               <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
               <span>Multiplayer Live</span>
             </div>
+
+            <div className="h-4 w-px bg-slate-800 shrink-0 mx-0.5 hidden md:block"></div>
+
+            {/* PROGRESSION TOP BAR (Library, Era, Level, XP) */}
+            <div className="flex items-center gap-3 shrink-0 text-xs font-mono bg-[#0b1220] border border-slate-700/50 rounded-lg px-2 py-0.5 shadow-inner">
+              <button 
+                onClick={() => setShowLibrary(true)}
+                className="flex items-center gap-1.5 text-cyan-300 hover:text-cyan-200 transition-colors cursor-pointer mr-1 group"
+              >
+                <span className="text-sm group-hover:scale-110 transition-transform">📚</span>
+                <span className="font-bold text-[10px] uppercase tracking-wider hidden sm:block">Library</span>
+              </button>
+              
+              <div className="flex items-center gap-1.5">
+                <span className="text-[14px]">🏛️</span>
+                <span className="font-black text-amber-400">Era {progression.era}</span>
+              </div>
+              
+              <div className="flex items-center gap-1.5">
+                <span className="text-[14px]">⭐</span>
+                <span className="font-black text-white">Level {progression.level}</span>
+              </div>
+              
+              <div className="flex flex-col gap-0.5 ml-2 w-32 hidden lg:flex">
+                <div className="flex justify-between text-[8px] font-bold text-slate-400">
+                  <span>{progression.xp.toLocaleString()} XP</span>
+                  <span>{progressionService.getNextLevelXp().toLocaleString()} XP</span>
+                </div>
+                <div className="h-1.5 w-full bg-slate-800 rounded-full overflow-hidden">
+                  <div 
+                    className="h-full bg-gradient-to-r from-cyan-500 to-blue-500 transition-all duration-300" 
+                    style={{ width: `${progressionService.getProgressPercentage()}%` }}
+                  ></div>
+                </div>
+              </div>
+            </div>
+
+            <div className="h-4 w-px bg-slate-800 shrink-0 mx-0.5 hidden md:block"></div>
+
+            {/* Economy/Market Button */}
+            <button
+              onClick={() => setShowMarket(true)}
+              className="flex items-center gap-1.5 bg-[#0b1b2b] border border-amber-500/50 hover:border-amber-400 text-amber-300 text-xs font-extrabold px-2.5 py-1 rounded-lg transition-all shadow-sm active:scale-95 cursor-pointer shrink-0"
+            >
+              <span>⚖️</span>
+              <span>Market</span>
+            </button>
 
             <div className="h-4 w-px bg-slate-800 shrink-0 mx-0.5 hidden md:block"></div>
 
@@ -420,6 +486,28 @@ const UIOverlay: React.FC<UIOverlayProps> = ({
         </div>
 
       </div>
+
+      {/* Progression Popups and Modals */}
+      <NotificationStack />
+      <LevelUpPopup />
+      <EraCelebration />
+      {showMarket && <MarketModal onClose={() => setShowMarket(false)} />}
+      
+      <LibraryModal 
+        isOpen={showLibrary} 
+        onClose={() => setShowLibrary(false)} 
+        progression={progression} 
+      />
+
+      {showMayorDashboard && (
+        <MayorDashboard 
+          stats={stats} 
+          era={progression.era} 
+          level={progression.level} 
+          onClose={() => setShowMayorDashboard(false)} 
+          history={history}
+        />
+      )}
 
     </div>
   );

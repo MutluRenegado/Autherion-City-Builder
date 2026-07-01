@@ -57,6 +57,13 @@ export class ECSManager {
     this.cacheDirty = true;
   }
 
+  public clearEntities(): void {
+    const ids = Array.from(this.activeEntities);
+    for (const id of ids) {
+      this.destroyEntity(id);
+    }
+  }
+
   /**
    * Attach a component to an entity.
    */

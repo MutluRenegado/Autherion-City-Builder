@@ -9,29 +9,41 @@ import { GRID_SIZE, BUILDINGS, TICK_RATE_MS, INITIAL_MONEY, WEATHERS } from './c
 import IsoMap from './components/IsoMap';
 import UIOverlay from './components/UIOverlay';
 import StartScreen from './components/StartScreen';
+import { CinematicOverlay } from './components/cinematic/CinematicOverlay';
+import { DialogueOverlay } from './components/cinematic/DialogueOverlay';
+import { AuthOverlay } from './components/multiplayer/AuthOverlay';
+import { networkClient } from './engine/network/NetworkClient';
+import { eventBus } from './engine/events/EventBus';
+import { authService } from './services/social/AuthService';
+import { LocalTransport } from './engine/network/LocalServerHost';
 import { CityAnalytics } from './components/CityAnalytics';
-import { generateCityGoal, generateNewsEvent } from './services/geminiService';
+import { aiService } from './services/ai/AIService';
 import { soundManager } from './services/soundManager';
 
 // Engine Core Import
 import { engine } from './engine/EngineCore';
 
 // Premium game monetization and cloud services
-import { analyticsService } from './services/analytics';
-import { adService } from './services/ads';
+import { monetizationService } from './services/monetization/MonetizationService';
 import { economyService } from './services/economy';
-import { billingService } from './services/billing';
-import { firebaseService } from './services/firebase';
-import { cloudService } from './services/cloud';
-import { storageService } from './services/storage';
-import { notificationService } from './services/notifications';
-import { configService } from './services/config';
+import { commerceService } from './services/commerce';
+import { cloudStorageService } from './services/cloud/CloudStorageService';
+import { appConfigService } from './services/core/AppConfigService';
+import { progressionService, ProgressionState } from './services/progression';
+import { marketService, MarketState } from './services/market';
+import { ECONOMY_CONFIG } from './config/economy/economy.config';
+import { BuildingComponent } from './engine/ecs/components/BuildingComponent';
+import { ProductionComponent } from './engine/ecs/components/ProductionComponent';
+import { WorkplaceComponent } from './engine/ecs/components/WorkplaceComponent';
+import { HousingComponent } from './engine/ecs/components/HousingComponent';
+import { PROGRESSION_CONFIG } from './config/progression/progression.config';
+import { XP_CONFIG } from './config/progression/xp.config';
 
 import { DevDashboard } from './components/DevDashboard';
 import { GameStore } from './components/GameStore';
 
 import { PresenceBar } from './components/multiplayer/PresenceBar';
-import { WorkspaceModal } from './components/multiplayer/WorkspaceModal';
+import { TeamDashboard } from './components/multiplayer/TeamDashboard';
 import { CityChatDrawer } from './components/multiplayer/CityChatDrawer';
 import { TradeMarketModal } from './components/trade/TradeMarketModal';
 import { WorkspaceVotingModal } from './components/voting/WorkspaceVotingModal';
@@ -39,9 +51,11 @@ import { AIAdvisorsModal } from './components/ai/AIAdvisorsModal';
 import { RegionalMapView } from './components/region/RegionalMapView';
 import { SettingsModal } from './components/SettingsModal';
 
-// Make economyService accessible globally for SaveManager
+// Make services accessible globally for SaveManager
 if (typeof window !== 'undefined') {
   (window as any).economyService = economyService;
+  (window as any).commerceService = commerceService;
+  (window as any).progressionService = progressionService;
 }
 
 // Initialize grid with beautiful central starting town layout (roads, houses, shops, factories, parks)
@@ -82,8 +96,8 @@ const createInitialGrid = (): Grid => {
   grid[center - 1][center - 1].buildingType = BuildingType.Residential;
   grid[center - 1][center + 1].buildingType = BuildingType.Residential;
   grid[center + 1][center - 1].buildingType = BuildingType.Residential;
-  grid[center + 1][center + 1].buildingType = BuildingType.Commercial;
-  grid[center + 2][center + 1].buildingType = BuildingType.Industrial;
+  grid[center + 1][center + 1].buildingType = BuildingType.Market;
+  grid[center + 2][center + 1].buildingType = BuildingType.LumberCamp;
   grid[center - 2][center - 1].buildingType = BuildingType.Park;
 
   return grid;
@@ -91,11 +105,13 @@ const createInitialGrid = (): Grid => {
 
 function App() {
   // --- Game State ---
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [gameStarted, setGameStarted] = useState(false);
   const [aiEnabled, setAiEnabled] = useState(true);
 
   const [grid, setGrid] = useState<Grid>(createInitialGrid);
   const [stats, setStats] = useState<CityStats>({ money: economyService.getState().coins, population: 20, day: 1, weather: WeatherType.Sunny });
+  const [progression, setProgression] = useState(progressionService.getState());
   const [selectedTool, setSelectedTool] = useState<BuildingType>(BuildingType.Road);
   const [history, setHistory] = useState<HistoryRecord[]>([]);
   const [showAnalytics, setShowAnalytics] = useState(false);
@@ -118,10 +134,12 @@ function App() {
       ...prev,
       money: economyService.getState().coins
     }));
+    setProgression(progressionService.getState());
   }, []);
   
   // --- Save State ---
   const [hasSave, setHasSave] = useState(false);
+  const [savePreview, setSavePreview] = useState<any>(null);
   const lastSavedDayRef = useRef<number>(0);
 
   // --- AI State ---
@@ -142,6 +160,21 @@ function App() {
       const saved = localStorage.getItem("skymetropolis_save");
       if (saved) {
         setHasSave(true);
+        const savedProg = localStorage.getItem('skymetropolis_progression');
+        if (savedProg) progressionService.setState(JSON.parse(savedProg));
+
+        const savedCom = localStorage.getItem('skymetropolis_commerce');
+        if (savedCom) commerceService.setState(JSON.parse(savedCom));
+        const parsed = JSON.parse(saved);
+        if (parsed.progression) {
+          setSavePreview({
+            level: parsed.progression.level,
+            era: parsed.progression.era,
+            xp: parsed.progression.xp,
+            nextLevelXp: PROGRESSION_CONFIG.LEVELS[parsed.progression.level]?.requiredXp || 0,
+            name: 'AtherionHQ' // Future support for multiple cities
+          });
+        }
       }
     } catch (e) {
       console.error("Failed to check localStorage:", e);
@@ -154,6 +187,23 @@ function App() {
   useEffect(() => { goalRef.current = currentGoal; }, [currentGoal]);
   useEffect(() => { aiEnabledRef.current = aiEnabled; }, [aiEnabled]);
   useEffect(() => { historyRef.current = history; }, [history]);
+
+  // Sync Progression Service Events
+  useEffect(() => {
+    const handleProgressionUpdate = () => {
+      setProgression(progressionService.getState());
+    };
+    progressionService.on('XP_GAINED', handleProgressionUpdate);
+    progressionService.on('LEVEL_UP', handleProgressionUpdate);
+    progressionService.on('ERA_COMPLETE', handleProgressionUpdate);
+    progressionService.on('BUILDING_UNLOCKED', handleProgressionUpdate);
+    return () => {
+      progressionService.off('XP_GAINED', handleProgressionUpdate);
+      progressionService.off('LEVEL_UP', handleProgressionUpdate);
+      progressionService.off('ERA_COMPLETE', handleProgressionUpdate);
+      progressionService.off('BUILDING_UNLOCKED', handleProgressionUpdate);
+    };
+  }, []);
 
   // Goal completion sound trigger
   useEffect(() => {
@@ -174,7 +224,7 @@ function App() {
     // Short delay for visual effect
     await new Promise(r => setTimeout(r, 500));
     
-    const newGoal = await generateCityGoal(statsRef.current, gridRef.current);
+    const newGoal = await aiService.generateCityGoal(statsRef.current, gridRef.current);
     if (newGoal) {
       setCurrentGoal(newGoal);
     } else {
@@ -187,12 +237,55 @@ function App() {
   const fetchNews = useCallback(async () => {
     // chance to fetch news per tick
     if (!aiEnabledRef.current || Math.random() > 0.15) return; 
-    const news = await generateNewsEvent(statsRef.current, null);
+    const news = await aiService.generateNewsEvent(statsRef.current, null);
     if (news) addNewsItem(news);
   }, [addNewsItem]);
 
 
   // --- Initial Setup ---
+  useEffect(() => {
+    // Initialize Local Multiplayer Mock Network
+    networkClient.connect(new LocalTransport());
+    
+    // Listen for authorized server builds from other players
+    const handleRemoteBuild = (msg: any) => {
+      if (msg.senderId === networkClient.getLocalClientId()) return; // Ignored if it's our own optimistic build
+      const { x, y, tool, entityId } = msg.payload;
+      
+      setGrid(prev => {
+        const newGrid = prev.map(row => [...row]);
+        const oldTile = newGrid[y][x];
+
+        // Destroy previous ECS entity if exists
+        if (oldTile.entityId !== undefined) {
+          engine.ecs.destroyEntity(oldTile.entityId);
+        }
+
+        newGrid[y][x] = { ...oldTile, buildingType: tool, entityId };
+        return newGrid;
+      });
+
+      if (tool !== BuildingType.None) {
+        soundManager.playPlace();
+        // Activity Feed Integration
+        const buildingConfig = BUILDINGS[tool as BuildingType];
+        addNewsItem({
+          id: 'activity-' + Date.now() + Math.random(),
+          text: `👥 [TEAM] ${msg.senderId.split('_')[0]} built a ${buildingConfig?.name || 'Structure'}.`,
+          type: 'positive'
+        });
+      } else {
+        soundManager.playDemolish();
+      }
+    };
+
+    eventBus.on('SERVER_CMD_BUILD_REQUEST', handleRemoteBuild);
+    
+    return () => {
+      eventBus.off('SERVER_CMD_BUILD_REQUEST', handleRemoteBuild);
+    }
+  }, []);
+
   useEffect(() => {
     if (!gameStarted) return;
 
@@ -242,7 +335,7 @@ function App() {
           const buildingMod = weatherConfig.buildingModifiers[tile.buildingType] ?? 1.0;
           
           // Apply general multiplier if Commercial/Industrial
-          const isBusiness = tile.buildingType === BuildingType.Commercial || tile.buildingType === BuildingType.Industrial;
+          const isBusiness = tile.buildingType === BuildingType.Market || tile.buildingType === BuildingType.LumberCamp || tile.buildingType === BuildingType.Bakery || tile.buildingType === BuildingType.Mill || tile.buildingType === BuildingType.Workshop || tile.buildingType === BuildingType.Blacksmith || tile.buildingType === BuildingType.Mine || tile.buildingType === BuildingType.Farm || tile.buildingType === BuildingType.WaterPump;
           let income = Math.round(config.incomeGen * buildingMod * (isBusiness ? weatherConfig.incomeMultiplier : 1.0));
           
           // Integrate Economy Service Income Multiplier (Booster/Seasonal)
@@ -271,7 +364,10 @@ function App() {
 
         const popDiff = newPop - prev.population;
         if (popDiff > 0) {
-          analyticsService.trackEvent('population_growth', { amount: popDiff, current_population: newPop });
+          monetizationService.trackEvent('population_growth', { amount: popDiff, current_population: newPop });
+          if (newPop % 50 === 0) {
+            progressionService.addXp(XP_CONFIG.ACTIONS.POPULATION_MILESTONE, 'population_milestone');
+          }
         }
 
         // Feed daily tax revenues directly to our central Economy service
@@ -337,60 +433,82 @@ function App() {
     
     if (x < 0 || x >= GRID_SIZE || y < 0 || y >= GRID_SIZE) return;
 
-    const currentTile = currentGrid[y][x];
-    const buildingConfig = BUILDINGS[tool];
+    const oldTile = currentGrid[y][x];
 
-    // Bulldoze logic
-    if (tool === BuildingType.None) {
-      if (currentTile.buildingType !== BuildingType.None) {
-        const demolishCost = 5;
-        if (economyService.getState().coins >= demolishCost) {
-            economyService.spendCoins(demolishCost, 'demolish_building');
-            const newGrid = currentGrid.map(row => [...row]);
-            newGrid[y][x] = { ...currentTile, buildingType: BuildingType.None };
-            setGrid(newGrid);
-            setStats(prev => ({ ...prev, money: economyService.getState().coins }));
-            soundManager.playDemolish();
-            
-            analyticsService.trackEvent('building_demolished', { x, y });
-        } else {
-            addNewsItem({id: Date.now().toString(), text: "Cannot afford demolition costs.", type: 'negative'});
-        }
-      }
-      return;
+    // Cost Check
+    const cost = tool === BuildingType.None ? 5 : BUILDINGS[tool].cost;
+    if (!economyService.removeCoins(cost, 'construction')) {
+        addNewsItem({id: Date.now().toString(), text: "Not enough funds!", type: 'negative'});
+        return;
+    }
+    
+    setStats(prev => ({ ...prev, money: economyService.getState().coins }));
+
+    // Place building / Bulldoze logic
+    const newGrid = currentGrid.map(row => [...row]);
+
+    // Destroy previous ECS entity if exists
+    if (oldTile.entityId !== undefined) {
+        engine.ecs.destroyEntity(oldTile.entityId);
     }
 
-    // Placement Logic
-    if (currentTile.buildingType === BuildingType.None) {
-      if (economyService.getState().coins >= buildingConfig.cost) {
-        // Deduct cost from EconomyService
-        economyService.spendCoins(buildingConfig.cost, 'build_' + tool);
-        setStats(prev => ({ ...prev, money: economyService.getState().coins }));
+    // Create new ECS entity
+    let entityId: number | undefined;
+    if (tool !== BuildingType.None && tool !== BuildingType.Road) {
+        const buildingConfig = BUILDINGS[tool];
+        const bComp = new BuildingComponent(tool, 1);
         
-        // Place building
-        const newGrid = currentGrid.map(row => [...row]);
-        newGrid[y][x] = { ...currentTile, buildingType: tool };
-        setGrid(newGrid);
+        // Accumulate components dynamically
+        const components: any[] = [bComp];
+        
+        const indConfig = ECONOMY_CONFIG.INDUSTRIES[tool];
+        if (indConfig) {
+            components.push(new ProductionComponent(indConfig.defaultRecipeId));
+        }
+        
+        if (buildingConfig && buildingConfig.workersReq && buildingConfig.workersReq > 0) {
+            components.push(new WorkplaceComponent(buildingConfig.workersReq, 50));
+        }
+        
+        if (buildingConfig && buildingConfig.housingCap && buildingConfig.housingCap > 0) {
+            components.push(new HousingComponent(buildingConfig.housingCap, 50));
+        }
+
+        entityId = engine.ecs.createEntity(...components);
+    }
+
+    newGrid[y][x] = { ...oldTile, buildingType: tool, entityId };
+    setGrid(newGrid);
+    
+    if (tool === BuildingType.None) {
+        soundManager.playDemolish();
+        monetizationService.trackEvent('building_demolished', { x, y });
+    } else {
         soundManager.playPlace();
+        monetizationService.trackEvent('building_placed', { building_type: tool, x, y, cost });
         
-        // Track placement event
-        analyticsService.trackEvent('building_placed', { building_type: tool, x, y, cost: buildingConfig.cost });
+        // Progression XP and Stats
+        progressionService.trackBuildingBuilt();
+        const actionKey = `BUILD_${tool.toUpperCase()}` as keyof typeof XP_CONFIG.ACTIONS;
+        const xpReward = XP_CONFIG.ACTIONS[actionKey] || 5;
+        progressionService.addXp(xpReward, 'build_' + tool);
         
         // Generate immediate news of construction
-        generateNewsEvent(currentStats, tool).then(news => {
+        aiService.generateNewsEvent(currentStats, tool).then((news: NewsItem | null) => {
           if (news) addNewsItem(news);
         });
         
-        // Trigger simulated push notification occasionally for complete construction
-        if (Math.random() < 0.25) {
-          notificationService.pushConstructionComplete(buildingConfig.name);
+        const buildingConfig = BUILDINGS[tool];
+        if (Math.random() < 0.25 && buildingConfig) {
+          appConfigService.pushConstructionComplete(buildingConfig.name);
         }
-      } else {
-        // Not enough money feedback
-        addNewsItem({id: Date.now().toString() + Math.random(), text: `Treasury insufficient for ${buildingConfig.name}.`, type: 'negative'});
-        analyticsService.trackEvent('building_placement_failed', { reason: 'insufficient_funds', cost: buildingConfig.cost });
-      }
     }
+
+    // Server-Authoritative Networking (Optimistic UI completed above)
+    networkClient.dispatchCommand('CMD_BUILD_REQUEST', {
+      x, y, tool, entityId
+    });
+
   }, [selectedTool, addNewsItem, gameStarted]);
 
   const handleClaimReward = () => {
@@ -398,8 +516,10 @@ function App() {
       economyService.addCoins(currentGoal.reward, 'goal_completion');
       setStats(prev => ({ ...prev, money: economyService.getState().coins }));
       
+      progressionService.addXp(XP_CONFIG.ACTIONS.COMPLETE_MISSION, 'mission_complete');
+      
       addNewsItem({id: Date.now().toString(), text: `Goal achieved! ${currentGoal.reward} deposited to treasury.`, type: 'positive'});
-      analyticsService.trackEvent('achievement_unlocked', { description: currentGoal.description, reward: currentGoal.reward });
+      monetizationService.trackEvent('achievement_unlocked', { description: currentGoal.description, reward: currentGoal.reward });
       
       setCurrentGoal(null);
       fetchNewGoal();
@@ -421,9 +541,12 @@ function App() {
         aiEnabled: currentAi,
         newsFeed: currentNews,
         history: historyRef.current,
+        progression: progressionService.getState(),
         savedAt: Date.now()
       };
       localStorage.setItem("skymetropolis_save", JSON.stringify(saveData));
+      localStorage.setItem("skymetropolis_progression", JSON.stringify(progressionService.getState()));
+      localStorage.setItem("skymetropolis_commerce", JSON.stringify(commerceService.getState()));
       setHasSave(true);
     } catch (err) {
       console.error("Failed to save city:", err);
@@ -447,7 +570,11 @@ function App() {
   }, [stats.day, grid, currentGoal, aiEnabled, newsFeed, gameStarted, addNewsItem, saveGame]);
 
   const handleStart = (enabled: boolean) => {
+    engine.ecs.clearEntities();
+    engine.loop.setSpeed(1);
     economyService.resetAllProgress();
+    commerceService.resetProgress();
+    progressionService.resetProgress();
     setGrid(createInitialGrid());
     
     // Start Authoritative Engine Core
@@ -463,12 +590,12 @@ function App() {
     setAiEnabled(enabled);
     setGameStarted(true);
 
-    analyticsService.trackEvent('new_player_start', { ai_enabled: enabled });
-    analyticsService.trackEvent('new_player', { ai_enabled: enabled });
-    analyticsService.trackEvent('city_created', { name: 'SkyMetropolis', ai_enabled: enabled });
+    monetizationService.trackEvent('new_player_start', { ai_enabled: enabled });
+    monetizationService.trackEvent('new_player', { ai_enabled: enabled });
+    monetizationService.trackEvent('city_created', { name: 'SkyMetropolis', ai_enabled: enabled });
 
     // Start background storage auto-sync daemon
-    storageService.startAutoSyncLoop(() => ({
+    cloudStorageService.startAutoSyncLoop(() => ({
       grid: gridRef.current,
       stats: statsRef.current,
       history: historyRef.current,
@@ -484,7 +611,7 @@ function App() {
   const handleResume = async () => {
     try {
       // Lazy load from Cloud Firestore Save document if available
-      let cloudSave = await cloudService.loadCityFromCloud();
+      let cloudSave = await cloudStorageService.loadCityFromCloud();
       let saved = cloudSave ? JSON.stringify(cloudSave) : null;
       
       if (!saved) {
@@ -493,11 +620,12 @@ function App() {
       
       if (saved) {
         const parsed = JSON.parse(saved);
-        const { grid: savedGrid, stats: savedStats, currentGoal: savedGoal, aiEnabled: savedAi, newsFeed: savedNews, history: savedHistory, economy: savedEco, purchases: savedPurchases } = parsed;
+        const { grid: savedGrid, stats: savedStats, currentGoal: savedGoal, aiEnabled: savedAi, newsFeed: savedNews, history: savedHistory, economy: savedEco, purchases: savedPurchases, progression: savedProgression } = parsed;
         
         if (savedGrid) setGrid(savedGrid);
         if (savedEco) economyService.setState(savedEco);
-        if (savedPurchases) billingService.resetPurchases();
+        if (savedProgression) progressionService.setState(savedProgression);
+        if (savedPurchases) monetizationService.resetPurchases();
         
         const currentCoins = economyService.getState().coins;
         const finalStats = {
@@ -515,11 +643,11 @@ function App() {
         lastSavedDayRef.current = finalStats.day || 0;
         setGameStarted(true);
 
-        analyticsService.trackEvent('returning_player_resume', { day: finalStats.day });
-        analyticsService.trackEvent('returning_player', { day: finalStats.day });
+        monetizationService.trackEvent('returning_player_resume', { day: finalStats.day });
+        monetizationService.trackEvent('returning_player', { day: finalStats.day });
 
         // Start background storage auto-sync daemon
-        storageService.startAutoSyncLoop(() => ({
+        cloudStorageService.startAutoSyncLoop(() => ({
           grid: gridRef.current,
           stats: statsRef.current,
           history: historyRef.current,
@@ -543,7 +671,7 @@ function App() {
   };
 
   const handleManualSave = useCallback(async () => {
-    const success = await storageService.saveGame(
+    const success = await cloudStorageService.saveGame(
       grid,
       stats,
       history,
@@ -566,8 +694,13 @@ function App() {
       localStorage.removeItem("skymetropolis_save");
       localStorage.removeItem("skymetropolis_economy");
       localStorage.removeItem("skymetropolis_purchases");
+      localStorage.removeItem("skymetropolis_progression");
+      localStorage.removeItem("skymetropolis_commerce");
+      engine.loop.setSpeed(1);
       economyService.resetAllProgress();
-      billingService.resetPurchases();
+      commerceService.resetProgress();
+      progressionService.resetProgress();
+      monetizationService.resetPurchases();
       setHasSave(false);
       addNewsItem({
         id: 'wipe-save-' + Date.now() + Math.random(),
@@ -590,15 +723,21 @@ function App() {
         weather={stats.weather}
       />
       
+      {/* Auth Screen Overlay */}
+      {!isAuthenticated && (
+        <AuthOverlay onAuthenticated={() => setIsAuthenticated(true)} />
+      )}
+
       {/* Start Screen Overlay */}
-      {!gameStarted && (
-        <StartScreen onStart={handleStart} onResume={handleResume} hasSave={hasSave} />
+      {isAuthenticated && !gameStarted && (
+        <StartScreen onStart={handleStart} onResume={handleResume} hasSave={hasSave} savePreview={savePreview} />
       )}
 
       {/* UI Layer */}
       {gameStarted && (
         <UIOverlay
           stats={stats}
+          progression={progression}
           selectedTool={selectedTool}
           onSelectTool={setSelectedTool}
           currentGoal={currentGoal}
@@ -618,6 +757,7 @@ function App() {
           onToggleAI={() => setShowAI(true)}
           onToggleRegion={() => setShowRegion(true)}
           onToggleSettings={() => setShowSettings(true)}
+          history={history}
           onOpenWorkspaceModal={() => setShowWorkspace(true)}
         />
       )}
@@ -643,7 +783,7 @@ function App() {
         />
       )}
 
-      <WorkspaceModal isOpen={showWorkspace} onClose={() => setShowWorkspace(false)} />
+      <TeamDashboard isOpen={showWorkspace} onClose={() => setShowWorkspace(false)} />
       <CityChatDrawer isOpen={showChat} onClose={() => setShowChat(false)} />
       <TradeMarketModal isOpen={showTrade} onClose={() => setShowTrade(false)} />
       <WorkspaceVotingModal isOpen={showVoting} onClose={() => setShowVoting(false)} />

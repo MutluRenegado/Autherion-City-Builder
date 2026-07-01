@@ -31,10 +31,8 @@ export class EconomyEngine extends System {
     for (const bId of buildings) {
       const bComp = ecs.getComponent(bId, BuildingComponent)!;
 
-      if (bComp.buildingType === BuildingType.Commercial) {
-        grossIncome += 15 * bComp.level * this.taxRate * 10;
-      } else if (bComp.buildingType === BuildingType.Industrial) {
-        grossIncome += 40 * bComp.level * this.taxRate * 10;
+      if (bComp.buildingType === BuildingType.Market) {
+        grossIncome += 50 * bComp.level * this.taxRate * 10;
       } else if (bComp.buildingType === BuildingType.Road) {
         operatingExpenses += 2 * this.budget.infrastructure; // Road upkeep
       } else if (bComp.buildingType === BuildingType.Park) {

@@ -13,6 +13,7 @@ import { HistoryRecord } from '../types';
 interface CityAnalyticsProps {
   history: HistoryRecord[];
   onClose: () => void;
+  inline?: boolean;
 }
 
 const CustomTooltip = ({ active, payload, label, isMoney }: any) => {
@@ -29,7 +30,7 @@ const CustomTooltip = ({ active, payload, label, isMoney }: any) => {
   return null;
 };
 
-export const CityAnalytics: React.FC<CityAnalyticsProps> = ({ history, onClose }) => {
+export const CityAnalytics: React.FC<CityAnalyticsProps> = ({ history, onClose, inline = false }) => {
   const [activeTab, setActiveTab] = useState<'money' | 'population'>('money');
 
   // Compute metrics
@@ -74,27 +75,29 @@ export const CityAnalytics: React.FC<CityAnalyticsProps> = ({ history, onClose }
   const isMoney = activeTab === 'money';
 
   return (
-    <div className="absolute inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm pointer-events-auto">
+    <div className={inline ? "w-full h-full flex flex-col" : "absolute inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm pointer-events-auto"}>
       <div 
         id="analytics-panel"
-        className="relative w-full max-w-2xl bg-slate-900/90 border border-slate-700/60 rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.5)] overflow-hidden flex flex-col max-h-[90vh] md:max-h-[80vh] transition-all duration-300 transform scale-100"
+        className={inline ? "w-full h-full flex flex-col" : "relative w-full max-w-2xl bg-slate-900/90 border border-slate-700/60 rounded-2xl shadow-[0_20px_50px_rgba(0,0,0,0.5)] overflow-hidden flex flex-col max-h-[90vh] md:max-h-[80vh] transition-all duration-300 transform scale-100"}
       >
         {/* Header */}
-        <div className="px-6 py-4 border-b border-slate-800/80 bg-slate-950/40 flex justify-between items-center">
-          <div>
-            <h2 className="text-lg font-black text-slate-100 tracking-tight flex items-center gap-2">
-              <span>📊</span> City Growth Analytics
-            </h2>
-            <p className="text-[10px] text-slate-400 uppercase font-bold tracking-widest mt-0.5">Last 30 Game Days</p>
+        {!inline && (
+          <div className="px-6 py-4 border-b border-slate-800/80 bg-slate-950/40 flex justify-between items-center">
+            <div>
+              <h2 className="text-lg font-black text-slate-100 tracking-tight flex items-center gap-2">
+                <span>📊</span> City Growth Analytics
+              </h2>
+              <p className="text-[10px] text-slate-400 uppercase font-bold tracking-widest mt-0.5">Last 30 Game Days</p>
+            </div>
+            <button 
+              onClick={onClose}
+              className="w-8 h-8 rounded-full border border-slate-700/80 hover:bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center transition-colors font-bold text-sm cursor-pointer"
+              title="Close Panel"
+            >
+              ✕
+            </button>
           </div>
-          <button 
-            onClick={onClose}
-            className="w-8 h-8 rounded-full border border-slate-700/80 hover:bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center transition-colors font-bold text-sm cursor-pointer"
-            title="Close Panel"
-          >
-            ✕
-          </button>
-        </div>
+        )}
 
         {/* Content area */}
         <div className="p-6 overflow-y-auto no-scrollbar flex-1 flex flex-col gap-6">

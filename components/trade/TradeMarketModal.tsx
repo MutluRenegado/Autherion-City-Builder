@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { tradeMarketService, TradeContract, ResourceType } from '../../services/trade';
+import { marketService, TradeContract, ResourceType } from '../../services/market';
 import { ShoppingCart, TrendingUp, Zap, Droplet, Box, Cpu, X, Check } from 'lucide-react';
+
+const tradeMarketService = marketService as any;
 
 interface TradeMarketModalProps {
   isOpen: boolean;
@@ -69,11 +71,12 @@ export const TradeMarketModal: React.FC<TradeMarketModalProps> = ({ isOpen, onCl
                 <div key={c.id} className="bg-slate-800/50 border border-slate-700/50 p-3.5 rounded-xl flex items-center justify-between">
                   <div className="flex items-center space-x-3">
                     <div className="p-2 bg-slate-900 rounded-lg border border-slate-700">
-                      {getResourceIcon(c.resource)}
+                      {getResourceIcon(c.resourceId)}
                     </div>
                     <div>
                       <div className="font-bold text-white flex items-center gap-2 text-sm capitalize">
-                        <span>{c.resource} ({c.amount} units)</span>
+                        <span>{c.amount} units</span>
+                        <span className="text-sm font-bold text-slate-200 capitalize">{c.resourceId}</span>
                         <span className="text-xs font-normal text-slate-400">from {c.sellerCityName}</span>
                       </div>
                       <div className="text-slate-400 mt-0.5">Price: ${c.pricePerUnit}/unit • Total: <span className="text-emerald-400 font-bold">${c.totalCost}</span></div>

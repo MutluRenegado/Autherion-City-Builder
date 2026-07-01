@@ -10,9 +10,10 @@ interface StartScreenProps {
   onStart: (aiEnabled: boolean) => void;
   onResume?: () => void;
   hasSave?: boolean;
+  savePreview?: { level: number; era: number; xp: number; nextLevelXp: number; name: string } | null;
 }
 
-const StartScreen: React.FC<StartScreenProps> = ({ onStart, onResume, hasSave = false }) => {
+const StartScreen: React.FC<StartScreenProps> = ({ onStart, onResume, hasSave = false, savePreview = null }) => {
   const [aiEnabled, setAiEnabled] = useState(true);
   const [legalModalOpen, setLegalModalOpen] = useState(false);
 
@@ -56,12 +57,36 @@ const StartScreen: React.FC<StartScreenProps> = ({ onStart, onResume, hasSave = 
             </div>
 
             {hasSave && onResume && (
-              <button 
-                onClick={onResume}
-                className="w-full py-4 mb-3 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-extrabold rounded-xl shadow-lg shadow-emerald-950/40 transform transition-all hover:scale-[1.02] active:scale-[0.98] text-lg tracking-wide flex items-center justify-center gap-2.5 border border-emerald-400/30"
-              >
-                <span>💾</span> Resume Saved City
-              </button>
+              <div className="bg-slate-800/80 rounded-xl border border-slate-700/80 p-4 mb-4 flex flex-col gap-2">
+                <div className="flex justify-between items-center mb-1">
+                  <span className="text-sm font-black text-white">Welcome Back</span>
+                  <span className="text-xs bg-cyan-900 text-cyan-300 px-2 py-0.5 rounded font-bold">{savePreview?.name || 'AtherionHQ'}</span>
+                </div>
+                {savePreview && (
+                  <div className="grid grid-cols-2 gap-2 text-xs font-mono mb-2">
+                    <div className="flex flex-col bg-slate-900 p-2 rounded">
+                      <span className="text-slate-500 font-bold">ERA</span>
+                      <span className="text-amber-400 font-black">{savePreview.era}</span>
+                    </div>
+                    <div className="flex flex-col bg-slate-900 p-2 rounded">
+                      <span className="text-slate-500 font-bold">LEVEL</span>
+                      <span className="text-white font-black">{savePreview.level}</span>
+                    </div>
+                    <div className="col-span-2 flex flex-col bg-slate-900 p-2 rounded">
+                      <span className="flex justify-between font-bold">
+                        <span className="text-slate-500">XP</span>
+                        <span className="text-cyan-400">{savePreview.xp} / {savePreview.nextLevelXp}</span>
+                      </span>
+                    </div>
+                  </div>
+                )}
+                <button 
+                  onClick={onResume}
+                  className="w-full py-3 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-extrabold rounded-lg shadow-lg shadow-emerald-950/40 transform transition-all hover:scale-[1.02] active:scale-[0.98] text-sm tracking-wide flex items-center justify-center gap-2 border border-emerald-400/30"
+                >
+                  <span>💾</span> Continue City
+                </button>
+              </div>
             )}
 
             <button 
