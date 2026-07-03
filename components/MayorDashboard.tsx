@@ -8,6 +8,7 @@ import { historyService, HistoryEvent } from '../services/history';
 import { advisorService, AdvisorMessage } from '../services/advisors';
 import { governmentService } from '../services/government';
 import { CityAnalytics } from './CityAnalytics';
+import { BrandLogo } from './BrandLogo';
 
 interface MayorDashboardProps {
   stats: CityStats;
@@ -57,10 +58,10 @@ export const MayorDashboard: React.FC<MayorDashboardProps> = ({ stats, era, leve
       <div className="h-16 border-b border-slate-800 bg-slate-900/50 flex items-center justify-between px-6 shrink-0 shadow-lg">
         <div className="flex items-center gap-6">
           <div className="flex flex-col">
-            <h1 className="text-xl font-black text-white tracking-tight flex items-center gap-2">
-              <span className="text-2xl">🏛️</span>
-              AtherionHQ Command Center
-            </h1>
+            <div className="flex items-center gap-3 mb-1">
+              <BrandLogo className="w-8 h-8 shrink-0" />
+              <h1 className="text-xl font-black text-white tracking-tight">AtherionHQ Command Center</h1>
+            </div>
             <span className="text-xs font-bold text-cyan-400 uppercase tracking-widest">
               Era {era} | Level {level}
             </span>

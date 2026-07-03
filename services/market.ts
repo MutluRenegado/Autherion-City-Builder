@@ -161,6 +161,116 @@ class MarketService {
   private emit() {
     this.listeners.forEach(l => l(this.state));
   }
+
+  // --- Trade Contracts ---
+
+  private contracts: TradeContract[] = [];
+  private contractListeners: ((contracts: TradeContract[]) => void)[] = [];
+
+  public onContractsUpdated(listener: (contracts: TradeContract[]) => void): () => void {
+    this.contractListeners.push(listener);
+    listener(this.contracts);
+    return () => {
+      this.contractListeners = this.contractListeners.filter(l => l !== listener);
+    };
+  }
+
+  private emitContracts() {
+    this.contractListeners.forEach(l => l(this.contracts));
+  }
+
+  public async createTradeContract(resource: ResourceType, amount: number, price: number) {
+    const contract: TradeContract = {
+      id: Math.random().toString(36).substring(2, 9),
+      type: 'sell',
+      resourceId: resource,
+      amount,
+      pricePerUnit: price,
+      expiresAt: Date.now() + 86400000,
+      sellerCityName: 'Local City',
+      totalCost: amount * price,
+      status: 'active'
+    };
+    this.contracts.push(contract);
+    this.emitContracts();
+  }
+
+  public async executeContractPurchase(id: string) {
+    const contract = this.contracts.find(c => c.id === id);
+    if (contract && contract.status === 'active') {
+      contract.status = 'fulfilled';
+      
+      // Perform inventory transfer if we had a more complete economy integration
+      // this.addResource(contract.resourceId, contract.amount);
+      // economyService.spendMoney(contract.totalCost);
+
+      this.emitContracts();
+    }
+  }
+
+  public loadDemoState() {
+    const defaultInventory: Record<string, number> = {
+      Wood: 1200,
+      Stone: 850,
+      Food: 1500,
+      IronOre: 350,
+      Coal: 400,
+      Gold: 150,
+      Steel: 120,
+      Oil: 80,
+      IronTools: 180,
+      HandTools: 220,
+      Weapons: 90,
+      Furniture: 110,
+      Grain: 400,
+      Flour: 250,
+      Bread: 600,
+      Water: 1000,
+      Firewood: 500
+    };
+
+    // Set prices and inventories
+    for (const [id, config] of Object.entries(ECONOMY_CONFIG.RESOURCES)) {
+      this.state.prices[id] = config.baseValue * (1 + (Math.random() * 0.2 - 0.1));
+      this.state.inventory[id] = defaultInventory[id] || 0;
+      this.state.priceHistory[id] = [
+        config.baseValue * 0.9,
+        config.baseValue * 0.95,
+        config.baseValue * 1.05,
+        this.state.prices[id]
+      ];
+      this.state.marketDemand[id] = 1.0 + Math.random() * 0.5;
+    }
+
+    // Set up trade contracts
+    this.contracts = [
+      {
+        id: 'c_demo_1',
+        type: 'sell',
+        resourceId: 'Wood',
+        amount: 500,
+        pricePerUnit: Math.round(ECONOMY_CONFIG.RESOURCES['Wood'].baseValue * 0.9),
+        expiresAt: Date.now() + 86400000 * 2,
+        sellerCityName: 'Local City',
+        totalCost: 500 * Math.round(ECONOMY_CONFIG.RESOURCES['Wood'].baseValue * 0.9),
+        status: 'active'
+      },
+      {
+        id: 'c_demo_2',
+        type: 'sell',
+        resourceId: 'Bread',
+        amount: 300,
+        pricePerUnit: Math.round(ECONOMY_CONFIG.RESOURCES['Bread'].baseValue * 0.95),
+        expiresAt: Date.now() + 86400000 * 3,
+        sellerCityName: 'Local City',
+        totalCost: 300 * Math.round(ECONOMY_CONFIG.RESOURCES['Bread'].baseValue * 0.95),
+        status: 'active'
+      }
+    ];
+
+    this.emit();
+    this.emitContracts();
+  }
 }
 
 export const marketService = new MarketService();

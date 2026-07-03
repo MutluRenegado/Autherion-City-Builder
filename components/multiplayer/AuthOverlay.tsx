@@ -5,6 +5,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { authService, DEV_ACCOUNTS, PlayerProfile } from '../../services/social/AuthService';
+import { BrandLogo } from '../BrandLogo';
 
 interface AuthOverlayProps {
   onAuthenticated: () => void;
@@ -38,15 +39,15 @@ export const AuthOverlay: React.FC<AuthOverlayProps> = ({ onAuthenticated }) => 
     <div className="absolute inset-0 z-[200] bg-[#070b14]/95 flex flex-col items-center justify-center p-6 text-slate-200">
       <div className="w-full max-w-md bg-[#0b1220] border border-slate-800 rounded-2xl shadow-2xl overflow-hidden">
         
-        <div className="p-6 border-b border-slate-800 text-center">
-          <h1 className="text-2xl font-black text-white tracking-tight">AtherionHQ</h1>
+        <div className="p-6 border-b border-slate-800 flex flex-col items-center text-center">
+          <BrandLogo className="w-24 h-auto mb-3" />
           <p className="text-xs font-bold text-cyan-500 uppercase tracking-widest mt-1">Multiplayer Node Authentication</p>
         </div>
 
         <div className="p-6 flex flex-col gap-6">
           
           <div className="flex flex-col gap-3">
-            <h3 className="text-[10px] font-black uppercase text-slate-500 tracking-wider">Developer Environments</h3>
+            <h3 className="text-[10px] font-black uppercase text-slate-500 tracking-wider">Developer Environment</h3>
             {DEV_ACCOUNTS.map(dev => (
               <button 
                 key={dev.id}

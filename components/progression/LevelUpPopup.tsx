@@ -47,7 +47,7 @@ export const LevelUpPopup: React.FC = () => {
           onClick={() => setShow(false)}
           className="w-full bg-cyan-600 hover:bg-cyan-500 text-white font-bold py-3 rounded-xl transition-all shadow-lg shadow-cyan-900/50 active:scale-95"
         >
-          Continue
+          Close
         </button>
       </div>
     </div>

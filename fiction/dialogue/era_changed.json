@@ -1,0 +1,15 @@
+{
+  "id": "ERA_CHANGED",
+  "isCinematic": false,
+  "dialogues": [
+    {
+      "id": "ERA_1",
+      "speaker": "Kaelion",
+      "portrait": "kaelion_wise",
+      "emotion": "happy",
+      "textKey": "STORY_ERA_1",
+      "fallbackText": "A new era dawns upon us. Our people look to the future with hope.",
+      "priority": 60
+    }
+  ]
+}

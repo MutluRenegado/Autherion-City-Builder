@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { Settings, Volume2, Monitor, Shield, HelpCircle, User, FileText, X, Check, Globe, Award, Lock } from 'lucide-react';
-import { soundManager } from '../services/soundManager';
+import { soundManager, AudioSettings } from '../services/soundManager';
 import { LegalCenterModal } from './LegalCenterModal';
+import { engine } from '../engine/EngineCore';
 
 interface SettingsModalProps {
   isOpen: boolean;
@@ -10,8 +11,7 @@ interface SettingsModalProps {
 
 export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose }) => {
   const [activeTab, setActiveTab] = useState<'graphics' | 'audio' | 'account' | 'support'>('graphics');
-  const [soundFx, setSoundFx] = useState(soundManager.getSFXEnabled());
-  const [music, setMusic] = useState(true);
+  const [audioSettings, setAudioSettings] = useState<AudioSettings>(() => soundManager.getSettings());
   const [shadows, setShadows] = useState('high');
   const [particleQuality, setParticleQuality] = useState('ultra');
   const [legalModalOpen, setLegalModalOpen] = useState(false);
@@ -19,9 +19,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose })
 
   if (!isOpen) return null;
 
-  const handleToggleSFX = (enabled: boolean) => {
-    setSoundFx(enabled);
-    soundManager.setSFXEnabled(enabled);
+  const handleSettingChange = (key: keyof AudioSettings, value: any) => {
+    const updated = { ...audioSettings, [key]: value };
+    setAudioSettings(updated);
+    soundManager.updateSettings(updated);
   };
 
   return (
@@ -135,30 +136,102 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({ isOpen, onClose })
 
             {activeTab === 'audio' && (
               <div className="space-y-4">
+                {/* Mute All Controls */}
                 <div className="bg-slate-900/60 p-4 rounded-2xl border border-slate-800/80 flex items-center justify-between">
                   <div>
-                    <div className="font-bold text-white text-sm">Sound Effects (SFX)</div>
-                    <div className="text-slate-400 text-xs mt-0.5">Construction, UI clicks, atmospheric weather audio</div>
+                    <div className="font-bold text-white text-sm">Mute All Sounds</div>
+                    <div className="text-slate-400 text-xs mt-0.5">Silence all music and sound effects</div>
                   </div>
                   <button
-                    onClick={() => handleToggleSFX(!soundFx)}
-                    className={`w-12 h-7 rounded-full transition-colors p-1 relative ${soundFx ? 'bg-cyan-500' : 'bg-slate-700'}`}
+                    onClick={() => handleSettingChange('muteAll', !audioSettings.muteAll)}
+                    className={`w-12 h-7 rounded-full transition-colors p-1 relative ${audioSettings.muteAll ? 'bg-red-500' : 'bg-slate-700'}`}
                   >
-                    <div className={`w-5 h-5 rounded-full bg-white transition-transform ${soundFx ? 'translate-x-5' : 'translate-x-0'}`} />
+                    <div className={`w-5 h-5 rounded-full bg-white transition-transform ${audioSettings.muteAll ? 'translate-x-5' : 'translate-x-0'}`} />
                   </button>
                 </div>
 
-                <div className="bg-slate-900/60 p-4 rounded-2xl border border-slate-800/80 flex items-center justify-between">
-                  <div>
-                    <div className="font-bold text-white text-sm">Ambient Music</div>
-                    <div className="text-slate-400 text-xs mt-0.5">Isometric relaxed soundtrack</div>
+                {/* Master Volume */}
+                <div className="bg-slate-900/60 p-4 rounded-2xl border border-slate-800/80 space-y-2">
+                  <div className="flex justify-between items-center text-xs">
+                    <div>
+                      <div className="font-bold text-white text-sm">Master Volume</div>
+                      <div className="text-slate-400 text-xs mt-0.5">Overall audio volume</div>
+                    </div>
+                    <span className="text-cyan-400 font-mono font-bold text-sm">{audioSettings.muteAll ? 'MUTED' : `${audioSettings.masterVolume}%`}</span>
                   </div>
-                  <button
-                    onClick={() => setMusic(!music)}
-                    className={`w-12 h-7 rounded-full transition-colors p-1 relative ${music ? 'bg-cyan-500' : 'bg-slate-700'}`}
-                  >
-                    <div className={`w-5 h-5 rounded-full bg-white transition-transform ${music ? 'translate-x-5' : 'translate-x-0'}`} />
-                  </button>
+                  <input
+                    type="range"
+                    min="0"
+                    max="100"
+                    value={audioSettings.masterVolume}
+                    disabled={audioSettings.muteAll}
+                    onChange={(e) => handleSettingChange('masterVolume', parseInt(e.target.value))}
+                    className="w-full h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-cyan-500 disabled:opacity-40"
+                  />
+                </div>
+
+                {/* Music Volume & Mute */}
+                <div className="bg-slate-900/60 p-4 rounded-2xl border border-slate-800/80 space-y-2">
+                  <div className="flex justify-between items-center text-xs">
+                    <div>
+                      <div className="font-bold text-white text-sm">Ambient Music Volume</div>
+                      <div className="text-slate-400 text-xs mt-0.5">Soundtrack volume</div>
+                    </div>
+                    <div className="flex items-center space-x-3">
+                      <button
+                        onClick={() => handleSettingChange('muteMusic', !audioSettings.muteMusic)}
+                        className={`px-2.5 py-1 text-[10px] font-bold rounded border uppercase tracking-wider transition-all ${
+                          audioSettings.muteMusic ? 'bg-red-500/20 text-red-400 border-red-500/40' : 'bg-slate-800 text-slate-400 border-slate-700 hover:text-white'
+                        }`}
+                      >
+                        {audioSettings.muteMusic ? 'Muted' : 'Mute'}
+                      </button>
+                      <span className="text-cyan-400 font-mono font-bold text-sm">
+                        {audioSettings.muteAll || audioSettings.muteMusic ? 'MUTED' : `${audioSettings.musicVolume}%`}
+                      </span>
+                    </div>
+                  </div>
+                  <input
+                    type="range"
+                    min="0"
+                    max="100"
+                    value={audioSettings.musicVolume}
+                    disabled={audioSettings.muteAll || audioSettings.muteMusic}
+                    onChange={(e) => handleSettingChange('musicVolume', parseInt(e.target.value))}
+                    className="w-full h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-cyan-500 disabled:opacity-40"
+                  />
+                </div>
+
+                {/* Sound Effects Volume */}
+                <div className="bg-slate-900/60 p-4 rounded-2xl border border-slate-800/80 space-y-2">
+                  <div className="flex justify-between items-center text-xs">
+                    <div>
+                      <div className="font-bold text-white text-sm">Sound Effects (SFX) Volume</div>
+                      <div className="text-slate-400 text-xs mt-0.5">Construction, UI clicks, weather</div>
+                    </div>
+                    <div className="flex items-center space-x-3">
+                      <button
+                        onClick={() => handleSettingChange('sfxEnabled', !audioSettings.sfxEnabled)}
+                        className={`px-2.5 py-1 text-[10px] font-bold rounded border uppercase tracking-wider transition-all ${
+                          !audioSettings.sfxEnabled ? 'bg-red-500/20 text-red-400 border-red-500/40' : 'bg-slate-800 text-slate-400 border-slate-700 hover:text-white'
+                        }`}
+                      >
+                        {!audioSettings.sfxEnabled ? 'Muted' : 'Mute'}
+                      </button>
+                      <span className="text-cyan-400 font-mono font-bold text-sm">
+                        {audioSettings.muteAll || !audioSettings.sfxEnabled ? 'MUTED' : `${audioSettings.effectsVolume}%`}
+                      </span>
+                    </div>
+                  </div>
+                  <input
+                    type="range"
+                    min="0"
+                    max="100"
+                    value={audioSettings.effectsVolume}
+                    disabled={audioSettings.muteAll || !audioSettings.sfxEnabled}
+                    onChange={(e) => handleSettingChange('effectsVolume', parseInt(e.target.value))}
+                    className="w-full h-1.5 bg-slate-800 rounded-lg appearance-none cursor-pointer accent-cyan-500 disabled:opacity-40"
+                  />
                 </div>
               </div>
             )}

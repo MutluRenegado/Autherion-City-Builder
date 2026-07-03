@@ -5,20 +5,34 @@ import { ShoppingCart, TrendingUp, Zap, Droplet, Box, Cpu, X, Check } from 'luci
 const tradeMarketService = marketService as any;
 
 interface TradeMarketModalProps {
+  initialResourceId?: string;
   isOpen: boolean;
   onClose: () => void;
 }
 
-export const TradeMarketModal: React.FC<TradeMarketModalProps> = ({ isOpen, onClose }) => {
+export const TradeMarketModal: React.FC<TradeMarketModalProps> = ({ initialResourceId, isOpen, onClose }) => {
   const [contracts, setContracts] = useState<TradeContract[]>([]);
   const [resource, setResource] = useState<ResourceType>('electricity');
   const [amount, setAmount] = useState(50);
   const [price, setPrice] = useState(2);
 
   useEffect(() => {
-    const unsub = tradeMarketService.onContractsUpdated(c => setContracts([...c]));
+    const unsub = tradeMarketService.onContractsUpdated((c: any) => setContracts([...c]));
     return () => unsub();
   }, []);
+
+  useEffect(() => {
+    if (initialResourceId) {
+      const id = initialResourceId.toLowerCase();
+      if (['electricity', 'water', 'materials', 'tech'].includes(id)) {
+        setResource(id as ResourceType);
+      } else if (['wood', 'stone', 'coal', 'ironore', 'firewood', 'grain', 'flour', 'bread'].includes(id)) {
+        setResource('materials');
+      } else if (['irontools', 'handtools', 'steel', 'furniture', 'weapons'].includes(id)) {
+        setResource('tech');
+      }
+    }
+  }, [initialResourceId]);
 
   if (!isOpen) return null;
 

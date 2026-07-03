@@ -210,7 +210,7 @@ export const CityAnalytics: React.FC<CityAnalyticsProps> = ({ history, onClose, 
 
         {/* Footer */}
         <div className="px-6 py-3 border-t border-slate-800/80 bg-slate-950/20 text-[10px] text-slate-500 font-mono flex justify-between items-center">
-          <span>SkyMetropolis Live Analytics Engine</span>
+          <span>AtherionHQ Live Analytics Engine</span>
           <span>Updated: Day {stats.currentMoney > 0 ? history[history.length - 1]?.day : 1}</span>
         </div>
       </div>

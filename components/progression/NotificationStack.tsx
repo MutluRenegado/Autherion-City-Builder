@@ -4,6 +4,7 @@
  */
 import React, { useEffect, useState } from 'react';
 import { progressionService } from '../../services/progression';
+import { eventBus } from '../../engine/events/EventBus';
 
 interface NotificationItem {
   id: string;
@@ -36,10 +37,21 @@ export const NotificationStack: React.FC = () => {
       });
     };
 
+    const handleCustomNotification = (data: any) => {
+      addNotification({
+        title: data.title || 'System Alert',
+        message: data.text || data.message || '',
+        icon: data.icon || '📢',
+        type: data.type || 'unlock'
+      });
+    };
+
     progressionService.on('BUILDING_UNLOCKED', handleBuildingUnlock);
+    const unsubCustom = eventBus.on('SHOW_NOTIFICATION', handleCustomNotification);
 
     return () => {
       progressionService.off('BUILDING_UNLOCKED', handleBuildingUnlock);
+      unsubCustom();
     };
   }, []);
 

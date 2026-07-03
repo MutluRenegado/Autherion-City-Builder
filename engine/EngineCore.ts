@@ -135,11 +135,14 @@ export class EngineCore {
   }
 
   public async init(): Promise<void> {
+    console.log('[EngineCore] Starting init...');
     await dataManager.loadAllData();
+    console.log('[EngineCore] dataManager loaded, initializing storyteller...');
     storytellerService.initialize();
     for (const mod of this.subsystems.values()) {
       await mod.init();
     }
+    console.log('[EngineCore] modular subsystems initialized.');
   }
 
   private onTick(dt: number): void {
@@ -161,12 +164,17 @@ export class EngineCore {
   }
 
   public start(): void {
+    console.log('[EngineCore] start called.');
     this.init().then(() => {
+      console.log('[DEBUG_FLOW] GAME_STARTED emitted');
+      console.log('[Storyteller] GAME_STARTED emitted');
       this.loop.start();
+      eventBus.emit('GAME_STARTED');
     });
   }
 
   public stop(): void {
+    console.log('[EngineCore] stop called.');
     this.loop.stop();
   }
 }

@@ -21,6 +21,15 @@ export class ChronicleManager {
     this.memory = { ...this.memory, ...data };
   }
 
+  public reset(): void {
+    this.memory = {
+      introductionCompleted: false,
+      seenDialogues: [],
+      unlockedChronicles: [],
+      favoriteSpeeches: []
+    };
+  }
+
   public markIntroductionCompleted() {
     this.memory.introductionCompleted = true;
   }

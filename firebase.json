@@ -1,5 +1,6 @@
 {
   "hosting": {
+    "site": "atherionhq-city-builder",
     "public": "dist",
     "ignore": [
       "firebase.json",

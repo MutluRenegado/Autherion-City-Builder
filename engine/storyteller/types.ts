@@ -3,6 +3,11 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
+export interface StoryChoice {
+  text: string;
+  nextDialogueId: string;
+}
+
 export interface StoryDialogue {
   id: string;
   speaker: 'Kaelion' | 'Isara' | 'System' | 'Unknown';
@@ -13,6 +18,21 @@ export interface StoryDialogue {
   voiceClipId?: string;
   animation?: string;
   priority: number; 
+  
+  // Rich Storyteller Engine extensions
+  title?: string;
+  chapter?: string;
+  scene?: string;
+  backgroundVideo?: string;
+  backgroundImage?: string;
+  ambientMusic?: string;
+  musicIntensity?: number;
+  musicFade?: number;
+  soundEffect?: string;
+  transitionEffect?: 'fade' | 'crossfade' | 'slide' | 'none';
+  duration?: number;
+  cameraMovement?: 'zoom-in' | 'zoom-out' | 'pan-left' | 'pan-right' | 'orbit' | 'none';
+  choices?: StoryChoice[];
 }
 
 export interface StorySequence {

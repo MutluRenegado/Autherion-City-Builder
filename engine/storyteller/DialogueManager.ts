@@ -12,6 +12,8 @@ export class DialogueManager {
   private listeners: DialogueListener[] = [];
 
   public playDialogue(dialogue: StoryDialogue) {
+    console.log('[DEBUG_FLOW] DialogueManager.start()');
+    console.log('[Storyteller] Dialogue started');
     this.activeDialogue = dialogue;
     this.notifyListeners();
   }

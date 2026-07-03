@@ -1,0 +1,15 @@
+{
+  "id": "POPULATION_100",
+  "isCinematic": false,
+  "dialogues": [
+    {
+      "id": "POP_1",
+      "speaker": "Isara",
+      "portrait": "isara_happy",
+      "emotion": "happy",
+      "textKey": "STORY_POP_1",
+      "fallbackText": "Our town is growing! Over a hundred souls now call this place home.",
+      "priority": 60
+    }
+  ]
+}

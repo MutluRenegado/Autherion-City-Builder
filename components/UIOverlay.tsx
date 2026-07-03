@@ -10,6 +10,10 @@ import { PresenceBar } from './multiplayer/PresenceBar';
 import { ProgressionState } from '../services/progression';
 import { PROGRESSION_CONFIG } from '../config/progression/progression.config';
 import { progressionService } from '../services/progression';
+import { eventBus } from '../engine/events/EventBus';
+import { soundManager } from '../services/soundManager';
+import { DEMO_CONFIG } from '../config/demoConfig';
+import { engine } from '../engine/EngineCore';
 
 // Progression UI Imports
 import { NotificationStack } from './progression/NotificationStack';
@@ -17,6 +21,7 @@ import { LevelUpPopup } from './progression/LevelUpPopup';
 import { EraCelebration } from './progression/EraCelebration';
 import { LibraryModal } from './library/LibraryModal';
 import { MayorDashboard } from './MayorDashboard';
+import { BrandLogo } from './BrandLogo';
 
 interface UIOverlayProps {
   stats: CityStats;
@@ -41,6 +46,7 @@ interface UIOverlayProps {
   onToggleRegion?: () => void;
   onToggleSettings?: () => void;
   onOpenWorkspaceModal?: () => void;
+  onOpenIntroduction?: () => void;
   history: any[]; // Used for MayorDashboard analytics
 }
 
@@ -140,16 +146,32 @@ const UIOverlay: React.FC<UIOverlayProps> = ({
   onToggleRegion,
   onToggleSettings,
   onOpenWorkspaceModal,
+  onOpenIntroduction,
   history
 }) => {
   const [isMissionCollapsed, setIsMissionCollapsed] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [showLibrary, setShowLibrary] = useState(false);
   const [showMarket, setShowMarket] = useState(false);
+  const [marketInitialResource, setMarketInitialResource] = useState<string | undefined>(undefined);
   const [showMayorDashboard, setShowMayorDashboard] = useState(false);
   const [activeAccordion, setActiveAccordion] = useState<string | null>('Statistics');
   const weatherConfig = WEATHERS[stats.weather];
   const [currentTime, setCurrentTime] = useState<string>('10:32 AM');
+
+  useEffect(() => {
+    soundManager.updateGameplayState({
+      isLibraryOrDashboardOpen: showLibrary || showMayorDashboard
+    });
+  }, [showLibrary, showMayorDashboard]);
+
+  useEffect(() => {
+    if (showLibrary) {
+      engine.audioEngine.crossfade('library');
+    } else {
+      engine.audioEngine.restorePreviousTrack();
+    }
+  }, [showLibrary]);
 
   useEffect(() => {
     const updateClock = () => {
@@ -161,14 +183,55 @@ const UIOverlay: React.FC<UIOverlayProps> = ({
     return () => clearInterval(timer);
   }, []);
 
+  // Sync Library Action Registry Events
+  useEffect(() => {
+    const handleOpenMarket = (data: { resourceId: string }) => {
+      setMarketInitialResource(data.resourceId);
+      setShowMarket(true);
+      setShowLibrary(false);
+    };
+
+    const handleKeyPress = (e: KeyboardEvent) => {
+      if (e.key === 'l' || e.key === 'L') {
+        const activeTag = document.activeElement?.tagName.toLowerCase();
+        if (activeTag !== 'input' && activeTag !== 'textarea') {
+          e.preventDefault();
+          setShowLibrary(prev => !prev);
+        }
+      }
+    };
+
+    const unsubOpenMarket = eventBus.on('OPEN_MARKET', handleOpenMarket);
+    window.addEventListener('keydown', handleKeyPress);
+
+    return () => {
+      unsubOpenMarket();
+      window.removeEventListener('keydown', handleKeyPress);
+    };
+  }, []);
+
   const topActions = [
-    { label: 'City Hall', icon: '🏛️', color: 'text-amber-400', onClick: () => setShowMayorDashboard(true) },
-    { label: 'Charts', icon: '📈', color: 'text-sky-400', onClick: onToggleAnalytics },
-    { label: 'Store', icon: '🎁', color: 'text-amber-400', onClick: onToggleStore },
-    { label: 'Trade', icon: '🛒', color: 'text-emerald-400', onClick: onToggleTrade },
-    { label: 'Council', icon: '👥', color: 'text-purple-400', onClick: onToggleVoting },
-    { label: 'Controls', icon: '⚙️', color: 'text-blue-400', onClick: () => setIsSidebarOpen(prev => !prev) },
+    { label: 'City Hall', icon: '🏛️', color: 'text-amber-400', onClick: () => { setShowLibrary(false); setShowMayorDashboard(true); } },
+    { label: 'Charts', icon: '📈', color: 'text-sky-400', onClick: () => { setShowLibrary(false); onToggleAnalytics && onToggleAnalytics(); } },
+    { label: 'Store', icon: '🎁', color: 'text-amber-400', onClick: () => { setShowLibrary(false); onToggleStore && onToggleStore(); } },
+    { label: 'Trade', icon: '🛒', color: 'text-emerald-400', onClick: () => { setShowLibrary(false); onToggleTrade && onToggleTrade(); } },
+    { label: 'Council', icon: '👥', color: 'text-purple-400', onClick: () => { setShowLibrary(false); onToggleVoting && onToggleVoting(); } },
+    { label: 'Intro', icon: '🎬', color: 'text-rose-400', onClick: () => { setShowLibrary(false); onOpenIntroduction && onOpenIntroduction(); } },
+    { label: 'Controls', icon: '⚙️', color: 'text-blue-400', onClick: () => { setShowLibrary(false); setIsSidebarOpen(prev => !prev); } },
   ];
+
+  const isDemo = typeof window !== 'undefined' && (window as any).isDemoMode === true;
+  
+  const filteredTopActions = topActions.filter((action) => {
+    if (isDemo) {
+      return action.label !== 'Store' && action.label !== 'Trade' && action.label !== 'Council';
+    }
+    return true;
+  });
+
+  const filteredBuildTools = isDemo 
+    ? buildTools.filter(type => DEMO_CONFIG.unlockedBuildings.includes(type) || type === BuildingType.None)
+    : buildTools;
 
   const sidebarSections = [
     { id: 'City Feed', icon: '📢', content: 'Real-time updates and public municipal announcements.' },
@@ -191,9 +254,15 @@ const UIOverlay: React.FC<UIOverlayProps> = ({
           
           {/* Left Side: Workspace & Live Stats */}
           <div className="flex items-center gap-2.5 flex-wrap overflow-x-auto no-scrollbar py-0.5">
+            <BrandLogo className="w-6 h-6 shrink-0" />
+            {isDemo && (
+              <div className="flex items-center gap-1.5 bg-[#4c1d95] border border-violet-500/50 text-violet-300 text-[10px] font-black px-2.5 py-0.5 rounded-full shrink-0 shadow-[0_0_8px_rgba(139,92,246,0.3)] animate-pulse">
+                <span>🚀 DEMO BUILD</span>
+              </div>
+            )}
             {onOpenWorkspaceModal && (
               <button
-                onClick={onOpenWorkspaceModal}
+                onClick={() => { setShowLibrary(false); onOpenWorkspaceModal(); }}
                 className="flex items-center gap-1.5 bg-[#0b1b2b] border border-cyan-500/50 hover:border-cyan-400 text-cyan-300 text-xs font-extrabold px-2.5 py-1 rounded-lg transition-all shadow-sm active:scale-95 cursor-pointer shrink-0"
               >
                 <span>👥</span>
@@ -253,7 +322,7 @@ const UIOverlay: React.FC<UIOverlayProps> = ({
 
             {/* Economy/Market Button */}
             <button
-              onClick={() => setShowMarket(true)}
+              onClick={() => { setShowLibrary(false); setShowMarket(true); }}
               className="flex items-center gap-1.5 bg-[#0b1b2b] border border-amber-500/50 hover:border-amber-400 text-amber-300 text-xs font-extrabold px-2.5 py-1 rounded-lg transition-all shadow-sm active:scale-95 cursor-pointer shrink-0"
             >
               <span>⚖️</span>
@@ -289,7 +358,7 @@ const UIOverlay: React.FC<UIOverlayProps> = ({
 
           {/* Right Side: Compact Icon Buttons */}
           <div className="flex items-center gap-1 shrink-0 ml-auto">
-            {topActions.map((action) => (
+            {filteredTopActions.map((action) => (
               <button
                 key={action.label}
                 onClick={action.onClick}
@@ -316,7 +385,7 @@ const UIOverlay: React.FC<UIOverlayProps> = ({
                 • {newsFeed.slice(-2).map(n => n.text).join('  •  ')}
               </span>
             ) : (
-              <span>• A friendly stray kitten is appointed Deputy Mayor of AtherionHQ!  •  Skymetropolis auto-saved successfully on Day {stats.day}!</span>
+              <span>• A friendly stray kitten is appointed Deputy Mayor of AtherionHQ!  •  AtherionHQ auto-saved successfully on Day {stats.day}!</span>
             )}
           </div>
           <div className="flex items-center gap-2 shrink-0">
@@ -450,26 +519,27 @@ const UIOverlay: React.FC<UIOverlayProps> = ({
         
         {/* Element Banner (Building Category Tools Grid) */}
         <div className="flex items-center justify-start sm:justify-center gap-1 sm:gap-2 overflow-x-auto no-scrollbar py-0.5 px-1">
-          {buildTools.map((type) => {
+          {filteredBuildTools.map((type) => {
             const config = BUILDINGS[type];
             const isSelected = selectedTool === type;
             const isBulldoze = type === BuildingType.None;
+            const isUnlocked = isBulldoze || (progression.unlockedBuildings && progression.unlockedBuildings.includes(type));
             const canAfford = stats.money >= config.cost;
 
             return (
               <button
                 key={type}
                 onClick={() => onSelectTool(type)}
-                disabled={!isBulldoze && !canAfford}
+                disabled={!isBulldoze && (!canAfford || !isUnlocked)}
                 className={`
                   relative flex items-center justify-center gap-1.5 rounded-lg transition-all flex-shrink-0 cursor-pointer px-2 py-0.5
                   min-w-[65px] sm:min-w-[78px] h-[30px] sm:h-[33px] border
                   ${isSelected 
                     ? 'border-cyan-400 bg-[#0d1f33] shadow-[0_0_10px_rgba(34,211,238,0.35)] scale-105 z-10' 
                     : 'border-slate-800 bg-[#0c1220]/90 hover:bg-[#121a2e]'}
-                  ${!isBulldoze && !canAfford ? 'opacity-40 cursor-not-allowed' : 'active:scale-95'}
+                  ${!isBulldoze && (!canAfford || !isUnlocked) ? 'opacity-40 cursor-not-allowed' : 'active:scale-95'}
                 `}
-                title={config.description}
+                title={isUnlocked || isBulldoze ? config.description : '🔒 Locked: Elevate your colony level first'}
               >
                 <div className="scale-75 origin-center shrink-0">
                   {getToolIcon(type)}
@@ -477,7 +547,7 @@ const UIOverlay: React.FC<UIOverlayProps> = ({
                 <div className="flex flex-col items-start leading-none truncate">
                   <span className="text-[10px] font-extrabold text-white truncate">{config.name}</span>
                   <span className={`text-[9px] font-mono font-bold mt-0.5 ${canAfford || isBulldoze ? 'text-emerald-400' : 'text-rose-400'}`}>
-                    ${config.cost}
+                    {isUnlocked || isBulldoze ? `$${config.cost}` : '🔒 Locked'}
                   </span>
                 </div>
               </button>
@@ -491,7 +561,15 @@ const UIOverlay: React.FC<UIOverlayProps> = ({
       <NotificationStack />
       <LevelUpPopup />
       <EraCelebration />
-      {showMarket && <MarketModal onClose={() => setShowMarket(false)} />}
+      {showMarket && (
+        <MarketModal 
+          initialResourceId={marketInitialResource} 
+          onClose={() => {
+            setShowMarket(false);
+            setMarketInitialResource(undefined);
+          }} 
+        />
+      )}
       
       <LibraryModal 
         isOpen={showLibrary} 

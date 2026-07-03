@@ -160,7 +160,7 @@ export const DevDashboard: React.FC<DevDashboardProps> = ({ onClose, onStateChan
             </div>
             <div>
               <h1 className="text-base font-black text-slate-100 tracking-tight flex items-center gap-2">
-                SkyMetropolis Developer Control Suite
+                AtherionHQ Developer Control Suite
               </h1>
               <p className="text-[10px] text-slate-400 uppercase font-black tracking-widest mt-0.5">Hidden diagnostics & systems simulator</p>
             </div>
@@ -768,7 +768,7 @@ export const DevDashboard: React.FC<DevDashboardProps> = ({ onClose, onStateChan
         {/* Footer */}
         <div className="px-6 py-3 border-t border-slate-800 bg-slate-950/80 text-[10px] text-slate-500 font-mono flex justify-between items-center">
           <span>SDK Sandboxing Active</span>
-          <span>SkyMetropolis v2.0.0 Diagnostic Framework</span>
+          <span>AtherionHQ v2.0.0 Diagnostic Framework</span>
         </div>
       </div>
     </div>

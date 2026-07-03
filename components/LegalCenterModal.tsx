@@ -5,6 +5,7 @@
 
 import React, { useState } from 'react';
 import { Shield, FileText, Info, Lock, Award, Code, ExternalLink, X, ChevronRight, CheckCircle2 } from 'lucide-react';
+import { BrandLogo } from './BrandLogo';
 
 interface LegalCenterModalProps {
   isOpen: boolean;
@@ -135,9 +136,12 @@ export const LegalCenterModal: React.FC<LegalCenterModalProps> = ({ isOpen, onCl
               {activeTab === 'about' && (
                 <div className="space-y-5">
                   <div className="bg-gradient-to-br from-slate-900 via-indigo-950/40 to-slate-900 p-6 rounded-2xl border border-slate-800/80 space-y-4 shadow-inner">
-                    <div>
-                      <h3 className="text-2xl font-black text-white tracking-tight">AtherionHQ: City Builder</h3>
-                      <p className="text-cyan-400 font-semibold text-xs mt-1">Isometric Regional Simulation Platform</p>
+                    <div className="flex items-center gap-4">
+                      <BrandLogo className="w-16 h-16 shrink-0" />
+                      <div>
+                        <h3 className="text-2xl font-black text-white tracking-tight">AtherionHQ: City Builder</h3>
+                        <p className="text-cyan-400 font-semibold text-xs mt-1">Isometric Regional Simulation Platform</p>
+                      </div>
                     </div>
 
                     <div className="grid grid-cols-2 gap-4 pt-2 border-t border-slate-800/60 text-xs">

@@ -64,6 +64,34 @@
   animation: float-gentle 4s ease-in-out infinite;
 }
 
+@keyframes slide-up {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-slide-up {
+  animation: slide-up 0.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes fade-in-slow {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.animate-fade-in-slow {
+  animation: fade-in-slow 2s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes fade-in-delayed {
+  0% { opacity: 0; }
+  60% { opacity: 0; }
+  100% { opacity: 1; }
+}
+
+.animate-fade-in-delayed {
+  animation: fade-in-delayed 3.5s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
 /* Scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
@@ -79,3 +107,143 @@
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(56, 189, 248, 0.6);
 }
+
+/* Start Screen Responsive Layout Fix (Height-based scaling) */
+@media (max-height: 850px) {
+  .start-screen-card {
+    max-height: calc(100vh - 2rem) !important;
+  }
+  .start-screen-header {
+    padding-top: 1.25rem !important;
+    padding-bottom: 0.75rem !important;
+    padding-left: 1.5rem !important;
+    padding-right: 1.5rem !important;
+  }
+  .start-screen-logo {
+    width: 9rem !important; /* ~144px instead of 192px */
+    margin-bottom: 0.5rem !important;
+  }
+  .start-screen-subtitle {
+    margin-bottom: 0.25rem !important;
+    font-size: 0.7rem !important;
+  }
+  .start-screen-body {
+    padding-top: 0.75rem !important;
+    padding-bottom: 0.75rem !important;
+    padding-left: 1.5rem !important;
+    padding-right: 1.5rem !important;
+    gap: 0.75rem !important;
+  }
+  .start-screen-advisor {
+    padding: 0.75rem 1rem !important;
+  }
+  .start-screen-welcome {
+    padding: 0.75rem 1rem !important;
+    gap: 0.375rem !important;
+  }
+  .start-screen-grid {
+    gap: 0.375rem !important;
+    margin-bottom: 0.375rem !important;
+  }
+  .start-screen-grid-item {
+    padding: 0.375rem 0.5rem !important;
+  }
+  .start-screen-btn-continue {
+    padding-top: 0.625rem !important;
+    padding-bottom: 0.625rem !important;
+    font-size: 0.8rem !important;
+  }
+  .start-screen-footer {
+    padding-bottom: 1.25rem !important;
+    padding-top: 0.75rem !important;
+    padding-left: 1.5rem !important;
+    padding-right: 1.5rem !important;
+  }
+  .start-screen-btn-primary {
+    padding-top: 0.625rem !important;
+    padding-bottom: 0.625rem !important;
+    margin-bottom: 0.5rem !important;
+    font-size: 0.875rem !important;
+  }
+  .start-screen-btn-demo {
+    padding-top: 0.5rem !important;
+    padding-bottom: 0.5rem !important;
+    margin-bottom: 0.5rem !important;
+    font-size: 0.75rem !important;
+  }
+  .start-screen-btn-legal {
+    padding-top: 0.375rem !important;
+    padding-bottom: 0.375rem !important;
+    font-size: 0.7rem !important;
+  }
+  .start-screen-credits {
+    margin-top: 0.75rem !important;
+  }
+}
+
+@media (max-height: 740px) {
+  .start-screen-card {
+    max-height: calc(100vh - 1.5rem) !important;
+  }
+  .start-screen-header {
+    padding-top: 1rem !important;
+    padding-bottom: 0.5rem !important;
+  }
+  .start-screen-logo {
+    width: 8rem !important; /* ~128px */
+    margin-bottom: 0.25rem !important;
+  }
+  .start-screen-subtitle {
+    margin-bottom: 0px !important;
+    font-size: 0.65rem !important;
+  }
+  .start-screen-body {
+    padding-top: 0.5rem !important;
+    padding-bottom: 0.5rem !important;
+    gap: 0.5rem !important;
+  }
+  .start-screen-advisor {
+    padding: 0.625rem 0.875rem !important;
+  }
+  .start-screen-welcome {
+    padding: 0.625rem 0.875rem !important;
+    gap: 0.25rem !important;
+  }
+  .start-screen-grid {
+    gap: 0.25rem !important;
+    margin-bottom: 0.25rem !important;
+  }
+  .start-screen-grid-item {
+    padding: 0.25rem 0.375rem !important;
+  }
+  .start-screen-btn-continue {
+    padding-top: 0.5rem !important;
+    padding-bottom: 0.5rem !important;
+    font-size: 0.75rem !important;
+  }
+  .start-screen-footer {
+    padding-bottom: 1rem !important;
+    padding-top: 0.5rem !important;
+  }
+  .start-screen-btn-primary {
+    padding-top: 0.5rem !important;
+    padding-bottom: 0.5rem !important;
+    margin-bottom: 0.375rem !important;
+    font-size: 0.8rem !important;
+  }
+  .start-screen-btn-demo {
+    padding-top: 0.4375rem !important;
+    padding-bottom: 0.4375rem !important;
+    margin-bottom: 0.375rem !important;
+    font-size: 0.7rem !important;
+  }
+  .start-screen-btn-legal {
+    padding-top: 0.3125rem !important;
+    padding-bottom: 0.3125rem !important;
+    font-size: 0.65rem !important;
+  }
+  .start-screen-credits {
+    margin-top: 0.5rem !important;
+  }
+}
+

@@ -8,13 +8,15 @@ import { ChronicleManager } from './ChronicleManager';
 import { DialogueManager } from './DialogueManager';
 import { StorySequenceManager } from './StorySequenceManager';
 import { StorySequence } from './types';
-import { OPENING_CINEMATIC_SEQUENCE } from './sequences/OpeningCinematic';
-import { FIRST_BUILDING_SEQUENCE } from './sequences/FirstBuilding';
+import { storyContentLoader } from './StoryContentLoader';
+import { progressionService } from '../../services/progression';
+import { musicDirector } from '../subsystems/music/MusicDirector';
 
 class StorytellerService {
   public chronicleManager: ChronicleManager;
   public dialogueManager: DialogueManager;
   public sequenceManager: StorySequenceManager;
+  private initialized = false;
   
   constructor() {
     this.chronicleManager = new ChronicleManager();
@@ -23,35 +25,75 @@ class StorytellerService {
   }
 
   public initialize() {
+    console.log('[StorytellerService] Initializing...');
+    if (this.initialized) return;
+    musicDirector.initialize();
     this.bindEvents();
+    this.initialized = true;
+    console.log('[StorytellerService] Initialized and events bound.');
+  }
+
+  public reset(): void {
+    console.log('[StorytellerService] Resetting...');
+    this.chronicleManager.reset();
+    this.sequenceManager.reset();
   }
 
   private bindEvents() {
+    console.log('[StorytellerService] Binding events...');
     eventBus.on('GAME_STARTED', () => {
-      if (!this.chronicleManager.hasCompletedIntroduction()) {
-        this.triggerOpeningCinematic();
-      }
+      console.log('[DEBUG_FLOW] StorytellerService receives GAME_STARTED');
+      console.log('[StorytellerService] GAME_STARTED event received. Introduction completed:', this.chronicleManager.hasCompletedIntroduction());
+      // Handled independently by IntroManager now
     });
 
     eventBus.on('TILE_CHANGED', (data: any) => {
-      if (data.buildingType && !this.chronicleManager.hasSeenDialogue(FIRST_BUILDING_SEQUENCE.id)) {
-        this.sequenceManager.playSequence(FIRST_BUILDING_SEQUENCE);
+      const seq = storyContentLoader.getSequence('FIRST_BUILDING');
+      if (seq && data.buildingType && !this.chronicleManager.hasSeenDialogue(seq.id)) {
+        this.sequenceManager.playSequence(seq);
       }
     });
 
-    // TODO: Add more hooks like ERA_CHANGED, POPULATION_100, ECONOMY_FINANCIAL_TICK (for bankruptcy)
+    progressionService.on('ERA_COMPLETE', (data: any) => {
+      const seq = storyContentLoader.getSequence('ERA_CHANGED');
+      if (seq && !this.chronicleManager.hasSeenDialogue(seq.id)) {
+        this.sequenceManager.playSequence(seq);
+      }
+    });
+
+    eventBus.on('POPULATION_MUTATED', (data: any) => {
+      const seq = storyContentLoader.getSequence('POPULATION_100');
+      if (seq && data.totalPopulation >= 100 && !this.chronicleManager.hasSeenDialogue(seq.id)) {
+        this.sequenceManager.playSequence(seq);
+      }
+    });
+
+    eventBus.on('ECONOMY_FINANCIAL_TICK', (data: any) => {
+      const seq = storyContentLoader.getSequence('BANKRUPTCY');
+      if (seq && data.currentBalance < 0 && !this.chronicleManager.hasSeenDialogue(seq.id)) {
+        this.sequenceManager.playSequence(seq);
+      }
+    });
   }
 
   private triggerOpeningCinematic() {
-    // We emit an event so the UI can fade to black and mount the CinematicOverlay
-    eventBus.emit('STORYTELLER_CINEMATIC_START', { sequenceId: OPENING_CINEMATIC_SEQUENCE.id });
+    console.log('[StorytellerService] Triggering opening cinematic...');
+    const openingSeq = storyContentLoader.getSequence('OPENING_CINEMATIC');
+    if (!openingSeq) {
+      console.error('[StorytellerService] Opening cinematic sequence not found in loader!');
+      return;
+    }
+    console.log('[DEBUG_FLOW] Opening sequence selected');
+
+    eventBus.emit('STORYTELLER_CINEMATIC_START', { sequenceId: openingSeq.id });
     
     // Inject the completion callback
     const sequence: StorySequence = {
-      ...OPENING_CINEMATIC_SEQUENCE,
+      ...openingSeq,
       onComplete: () => {
+        console.log('[StorytellerService] Opening cinematic complete. Marking introduction completed.');
         this.chronicleManager.markIntroductionCompleted();
-        eventBus.emit('STORYTELLER_CINEMATIC_END', { sequenceId: OPENING_CINEMATIC_SEQUENCE.id });
+        eventBus.emit('STORYTELLER_CINEMATIC_END', { sequenceId: openingSeq.id });
       }
     };
     

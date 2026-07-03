@@ -1,0 +1,15 @@
+{
+  "id": "BANKRUPTCY",
+  "isCinematic": false,
+  "dialogues": [
+    {
+      "id": "BANK_1",
+      "speaker": "Kaelion",
+      "portrait": "kaelion_urgent",
+      "emotion": "urgent",
+      "textKey": "STORY_BANK_1",
+      "fallbackText": "Mayor, the treasury is empty! We are facing financial ruin!",
+      "priority": 90
+    }
+  ]
+}

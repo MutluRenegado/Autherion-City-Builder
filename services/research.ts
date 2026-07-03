@@ -38,6 +38,22 @@ class ResearchService {
         cost: 250,
         unlocked: false,
         dependencies: ['agriculture']
+      },
+      machinery: {
+        id: 'machinery',
+        name: 'Industrial Machinery',
+        description: 'Increases factory and workshop production rates by 25%.',
+        cost: 500,
+        unlocked: false,
+        dependencies: ['metallurgy']
+      },
+      aviation: {
+        id: 'aviation',
+        name: 'Sky Aviation',
+        description: 'Unlocks air exploration balloons and sky pathways.',
+        cost: 1000,
+        unlocked: false,
+        dependencies: ['machinery']
       }
     }
   };
@@ -69,6 +85,47 @@ class ResearchService {
 
   public loadState(state: ResearchState): void {
     this.state = state;
+    eventBus.emit('RESEARCH_STATE_CHANGED', this.state);
+  }
+
+  public loadDemoState(): void {
+    this.state = {
+      researchPoints: 850,
+      techTree: {
+        agriculture: {
+          id: 'agriculture',
+          name: 'Advanced Agriculture',
+          description: 'Farms produce 20% more.',
+          cost: 100,
+          unlocked: true,
+          dependencies: []
+        },
+        metallurgy: {
+          id: 'metallurgy',
+          name: 'Metallurgy',
+          description: 'Unlocks advanced mining and smelting.',
+          cost: 250,
+          unlocked: true,
+          dependencies: ['agriculture']
+        },
+        machinery: {
+          id: 'machinery',
+          name: 'Industrial Machinery',
+          description: 'Increases factory and workshop production rates by 25%.',
+          cost: 500,
+          unlocked: false,
+          dependencies: ['metallurgy']
+        },
+        aviation: {
+          id: 'aviation',
+          name: 'Sky Aviation',
+          description: 'Unlocks air exploration balloons and sky pathways.',
+          cost: 1000,
+          unlocked: false,
+          dependencies: ['machinery']
+        }
+      }
+    };
     eventBus.emit('RESEARCH_STATE_CHANGED', this.state);
   }
 }

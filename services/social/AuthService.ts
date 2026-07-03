@@ -16,9 +16,7 @@ export interface PlayerProfile {
 }
 
 export const DEV_ACCOUNTS: PlayerProfile[] = [
-  { id: 'dev_001', name: 'Developer001', isDev: true, isOnline: false, builderRating: 1500, traderRating: 1200 },
-  { id: 'dev_002', name: 'Developer002', isDev: true, isOnline: false, builderRating: 2000, traderRating: 800 },
-  { id: 'dev_003', name: 'Developer003', isDev: true, isOnline: false, builderRating: 900, traderRating: 2100 }
+  { id: 'dev_primary', name: 'Primary Developer', isDev: true, isOnline: false, builderRating: 1500, traderRating: 1200 }
 ];
 
 class AuthService {

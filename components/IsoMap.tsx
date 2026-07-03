@@ -856,8 +856,29 @@ const Cursor = ({ x, y, color }: { x: number, y: number, color: string }) => {
 
 // Camera Controller and Chunk Streaming Engine
 const CameraControllerAndChunkStreamer = ({ onUpdateActiveChunks }: { onUpdateActiveChunks: (keys: Set<string>) => void }) => {
-  const { controls } = useThree();
+  const { controls, camera } = useThree();
   const lastTarget = useRef<THREE.Vector3>(new THREE.Vector3());
+
+  useEffect(() => {
+    if (!controls) return;
+    const handleFocusCamera = (data: { tileX: number; tileY: number }) => {
+      const mapControls = controls as any;
+      // gridToWorld translation: x - 50, y - 50 (WORLD_OFFSET is 50)
+      const targetX = data.tileX - 50;
+      const targetZ = data.tileY - 50;
+      
+      mapControls.target.set(targetX, mapControls.target.y || 0, targetZ);
+      camera.position.set(targetX + 15, camera.position.y || 10, targetZ + 15);
+      mapControls.update();
+
+      // Trigger chunk streaming update at new camera center
+      const activeKeys = chunkManager.getActiveChunkKeys(targetX, targetZ, 3);
+      onUpdateActiveChunks(activeKeys);
+    };
+
+    const unsub = eventBus.on('FOCUS_CAMERA', handleFocusCamera);
+    return () => unsub();
+  }, [controls, camera, onUpdateActiveChunks]);
 
   useFrame(() => {
     if (controls) {

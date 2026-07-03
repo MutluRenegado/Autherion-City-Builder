@@ -1,0 +1,17 @@
+{
+  "name": "AtherionHQ: City Builder",
+  "short_name": "AtherionHQ",
+  "description": "Build, expand, and lead your civilization through the ages in a living world strategy city-building experience.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "icons": [
+    {
+      "src": "/images/logo.png",
+      "sizes": "192x192 512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

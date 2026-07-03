@@ -5,6 +5,7 @@
 
 import { PROGRESSION_CONFIG } from '../config/progression/progression.config';
 import { BuildingType } from '../types';
+import { DEMO_CONFIG } from '../config/demoConfig';
 
 export interface ProgressionState {
   xp: number;
@@ -85,6 +86,10 @@ class ProgressionService {
     let xpRequired = PROGRESSION_CONFIG.LEVELS[newLevel].requiredXp;
 
     while (this.state.xp >= xpRequired && newLevel < PROGRESSION_CONFIG.MAX_LEVEL) {
+      const isDemo = typeof window !== 'undefined' && (window as any).isDemoMode === true;
+      if (isDemo && newLevel >= DEMO_CONFIG.maxLevel) {
+        break;
+      }
       this.state.xp -= xpRequired;
       newLevel++;
       if (newLevel < PROGRESSION_CONFIG.MAX_LEVEL) {

@@ -9,10 +9,11 @@ import { ECONOMY_CONFIG } from '../config/economy/economy.config';
 import { economyService } from '../services/economy';
 
 interface MarketModalProps {
+  initialResourceId?: string;
   onClose: () => void;
 }
 
-export const MarketModal: React.FC<MarketModalProps> = ({ onClose }) => {
+export const MarketModal: React.FC<MarketModalProps> = ({ initialResourceId, onClose }) => {
   const [marketState, setMarketState] = useState<MarketState>(marketService.getState());
   const [coins, setCoins] = useState(economyService.getState().coins);
 
@@ -25,6 +26,17 @@ export const MarketModal: React.FC<MarketModalProps> = ({ onClose }) => {
       unsubEconomy();
     };
   }, []);
+
+  useEffect(() => {
+    if (initialResourceId) {
+      setTimeout(() => {
+        const el = document.getElementById(`market-resource-${initialResourceId}`);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+      }, 200);
+    }
+  }, [initialResourceId]);
 
   const handleBuy = (resourceId: string, amount: number) => {
     const price = marketService.getBuyPrice(resourceId, amount);
@@ -82,9 +94,19 @@ export const MarketModal: React.FC<MarketModalProps> = ({ onClose }) => {
               const lastPrice = priceHistory[priceHistory.length - 1] || config.baseValue;
               const trend = lastPrice > firstPrice ? '↗️' : lastPrice < firstPrice ? '↘️' : '➡️';
               const trendColor = lastPrice > firstPrice ? 'text-green-400' : lastPrice < firstPrice ? 'text-red-400' : 'text-slate-400';
+              const isTarget = initialResourceId === id;
 
               return (
-                <div key={id} className="bg-slate-800/50 p-4 rounded-xl border border-slate-700/50 hover:border-slate-600 transition-colors flex flex-col md:flex-row justify-between items-center gap-4">
+                <div 
+                  key={id} 
+                  id={`market-resource-${id}`}
+                  className={`p-4 rounded-xl border transition-all duration-300 flex flex-col md:flex-row justify-between items-center gap-4
+                    ${isTarget 
+                      ? 'bg-cyan-950/40 border-cyan-500 shadow-[0_0_15px_rgba(6,182,212,0.3)] scale-[1.01]' 
+                      : 'bg-slate-800/50 border-slate-700/50 hover:border-slate-650'
+                    }
+                  `}
+                >
                   
                   {/* Left Side: Info */}
                   <div className="flex items-center space-x-4 min-w-[200px]">
